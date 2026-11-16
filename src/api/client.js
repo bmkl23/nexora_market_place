@@ -69,13 +69,29 @@ export const shopsApi = {
   byCategory: (category) => request(`/shop/user/${encodeURIComponent(category)}`),   // public
   categories: () => request('/shop/get/categories', { auth: true }),               // needs login
   mine: () => request('/shop/get/owner', { auth: true }),
+  add: ({ category, name, description, config_id }) => request('/shop/add', { method: 'POST', auth: true, body: { category, name, description, config_id } }),
   all: () => request('/shop/get/admin', { auth: true }),
 }
 export const productsApi = {
   byShop: (shopId) => request(`/product/shop/${shopId}`, { auth: 'optional' }),
+  add: (shopId, { name, code, description, images }) =>
+    request(`/product/shop/${shopId}`, { method: 'POST', auth: true, body: { name, code, description, images } }),
+  hide: (productId, shopId) => request(`/product/hide/${productId}/shop/${shopId}`, { method: 'PUT', auth: true }),
+  activate: (productId, shopId) => request(`/product/activate/${productId}/shop/${shopId}`, { method: 'PUT', auth: true }),
 }
 export const designsApi = {
   list: () => request('/design-configs', { base: DESIGN_BASE }),
   get: (id) => request(`/design-configs/${id}`, { base: DESIGN_BASE }),
   create: (description) => request('/design-configs', { method: 'POST', base: DESIGN_BASE, body: { shop_owner_design_description: description } }),
+}
+
+// Game offers: an owner attaches a game + prize to a product; shoppers win that prize by playing.
+export const gameOffersApi = {
+  list: () => request('/game-offers'),                                   // public: offers shoppers can play now
+  mine: () => request('/game-offers/owner', { auth: true }),             // the owner's own offers
+  games: () => request('/game-offers/games', { auth: true }),            // games an owner can choose from
+  create: ({ product_id, offering_id, shop_id, prize }) =>
+    request('/game-offers', { method: 'POST', auth: true, body: { product_id, offering_id, shop_id, prize_type: 'product', prize } }),
+  activate: (id) => request(`/game-offers/${id}/activate`, { method: 'PATCH', auth: true }),
+  deactivate: (id) => request(`/game-offers/${id}/deactivate`, { method: 'PATCH', auth: true }),
 }

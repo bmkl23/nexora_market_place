@@ -8,6 +8,7 @@ import { normalizeProduct } from '../components/ProductCard'
 import { shopId as idOf } from '../hooks/useShops'
 import Icon from '../components/Icon'
 import Header from '../sections/Header'
+import HeroBg from '../owner/HeroBg'
 import Hero from '../sections/Hero'
 import Categories from '../sections/Categories'
 import ProductSection from '../sections/ProductSection'
@@ -16,6 +17,7 @@ import Newsletter from '../sections/Newsletter'
 import Footer from '../sections/Footer'
 import ProductCollection from '../components/ProductCollection'
 import Reveal from '../components/Reveal'
+import { OwnerViewProvider } from '../owner/OwnerView'
 
 function Recommendations({ products }) {
   const { config } = useStore()
@@ -42,7 +44,28 @@ function ScrollTopButton() {
 
 function Storefront({ shop, products, note, preview }) {
   const { config, theme, bp } = useStore()
-  const content = useMemo(() => demoContent(shop?.name || 'Your shop'), [shop])
+  const [query, setQuery] = useState('')
+  const content = useMemo(() => {
+    const c = demoContent(shop?.name || 'Your shop')
+    if (!shop) return c                                   // theme preview keeps the sample copy
+    // Real shop: build the page copy from the shop and its own product photos instead of placeholders.
+    const imgs = products.map((p) => p.images?.[0]).filter(Boolean)
+    const about = shop.description || 'Quality products with fast delivery.'
+    return {
+      ...c,
+      hero: { ...c.hero, title: shop.name, description: about, cta: 'Browse products', cta2: 'See what is new', chip: shop.category, chipSub: `${products.length} product${products.length === 1 ? '' : 's'}`, image: imgs[0] || null },
+      categories: [],                                     // the API has no product categories, so the empty "Shop by category" row is hidden
+      promotion: { title: `Why shop at ${shop.name}`, description: about, cta: 'Browse products', image: imgs[1] || imgs[0] || null },
+      banner: { title: `Discover ${shop.name}`, description: about, cta: 'Browse products', image: imgs[0] || null },
+    }
+  }, [shop, products])
+  const q = query.trim().toLowerCase()
+  const shown = q ? products.filter((p) => `${p.name} ${p.code || ''} ${p.description || ''}`.toLowerCase().includes(q)) : products
+  // Any call-to-action button (hero, promo, banner, "View all") scrolls to the products.
+  const onMainClick = (e) => {
+    const b = e.target.closest('.btn')
+    if (b && !b.closest('.pcard, form')) document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' })
+  }
   const hp = config.home_page || {}
   const sections = (hp.product_sections || []).filter((s) => s.enabled !== false)
   return (
@@ -52,16 +75,18 @@ function Storefront({ shop, products, note, preview }) {
         <Link to="/"><Icon name="left" size={14} /> NexOra marketplace</Link>
         <span>{preview ? 'Theme preview' : shop?.category}</span>
       </div>
-      <Header logo={content.logo} categories={content.categories} />
+      <Header logo={content.logo} categories={content.categories} onSearch={setQuery} />
+      {q && !shown.length && <div className="sample-note" role="status">No products match “{query}”.</div>}
       {note && <div className="sample-note" role="note">{note}</div>}
-      <main>
-        <Hero content={content.hero} />
+      <main onClick={onMainClick}>
+        {shop ? <HeroBg shopId={idOf(shop)}><Hero content={content.hero} /></HeroBg> : <Hero content={content.hero} />}
         <Categories items={content.categories} />
-        {sections[0] && <ProductSection section={sections[0]} products={products} />}
+        {shop && !products.length && <div id="products" className="container section"><div className="notice"><b>No products yet.</b><p>This shop has not published any products. Please check back soon.</p></div></div>}
+        {(!shop || products.length > 0) && <div id="products" style={{ scrollMarginTop: 90 }}>{sections[0] && <ProductSection section={sections[0]} products={shown} />}</div>}
         {(hp.promotions || []).map((p, i) => <Promotion key={i} cfg={p} content={content.promotion} />)}
-        {sections.slice(1).map((s, i) => <ProductSection key={i} section={s} products={[...products].reverse()} />)}
+        {(!shop || products.length > 0) && sections.slice(1).map((s, i) => <ProductSection key={i} section={s} products={[...shown].reverse()} />)}
         {(hp.banners || []).map((b, i) => <Banner key={i} cfg={b} content={content.banner} />)}
-        <Recommendations products={products} />
+        {(!shop || products.length > 0) && <Recommendations products={shown} />}
         <Newsletter content={content.newsletter} />
       </main>
       <div style={{ height: 'var(--section-gap)' }} />
@@ -75,10 +100,12 @@ function Storefront({ shop, products, note, preview }) {
 export default function StorefrontPage({ preview = false }) {
   const { category, shopId } = useParams()
   const [state, setState] = useState({ status: 'loading' })
+  const [tick, setTick] = useState(0)
+  useEffect(() => { const f = () => setTick((t) => t + 1); window.addEventListener('nexora:products', f); return () => window.removeEventListener('nexora:products', f) }, [])
 
   useEffect(() => {
     let live = true
-    setState({ status: 'loading' })
+    if (!tick) setState({ status: 'loading' })
     ;(async () => {
       try {
         let shop = null, design
@@ -98,16 +125,17 @@ export default function StorefrontPage({ preview = false }) {
         let raw = [], note = ''
         if (shop) {
           try { raw = (await productsApi.byShop(idOf(shop)))?.products || [] }
-          catch (e) { note = e.status === 401 ? 'Products for this shop need a login to load right now. Showing sample products.' : 'Could not load products. Showing sample products.' }
+          catch (e) { note = e.status === 401 ? 'Products for this shop need a login to load right now.' : 'Could not load products.' }
         }
         const active = raw.filter((p) => p.status !== false) // status:false = hidden
-        if (!active.length && !note) note = shop ? 'This shop has no active products yet. Showing sample products.' : 'Preview with sample products.'
-        const products = (active.length ? active : demoProducts).map(normalizeProduct)
+        if (!active.length && !note) note = shop ? '' : 'Preview with sample products.'
+        // Real shops show only their own products; sample products are used for the theme preview only.
+        const products = (shop ? active : active.length ? active : demoProducts).map(normalizeProduct)
         if (live) setState({ status: 'ready', config, shop, products, note: active.length ? '' : note })
       } catch (e) { if (live) setState({ status: 'error', message: e.message }) }
     })()
     return () => { live = false }
-  }, [category, shopId, preview])
+  }, [category, shopId, preview, tick])
 
   if (state.status === 'loading') return <p className="picker-note center" role="status">Loading shop…</p>
   if (state.status === 'error') return (
@@ -118,7 +146,9 @@ export default function StorefrontPage({ preview = false }) {
   )
   return (
     <ThemeProvider config={state.config}>
-      <Storefront shop={state.shop} products={state.products} note={state.note} preview={preview} />
+      <OwnerViewProvider shop={state.shop}>
+        <Storefront shop={state.shop} products={state.products} note={state.note} preview={preview} />
+      </OwnerViewProvider>
     </ThemeProvider>
   )
 }

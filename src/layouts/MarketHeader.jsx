@@ -54,7 +54,6 @@ export default function MarketHeader() {
               ? <><Link className="mk-acct" to={homeFor(auth.role)}><small>Hello, {auth.role}</small><b>Dashboard</b></Link>
                   <button className="mk-acct as-btn" onClick={logout}><small>Not you?</small><b>Log out</b></button></>
               : <Link className="mk-acct" to="/login"><small>Hello, sign in</small><b>Seller / Admin</b></Link>)}
-            <button aria-label="Wishlist" className="hdr-badge"><Icon name="heart" />{wishCount > 0 && <i>{wishCount}</i>}</button>
             <Link to="/cart" aria-label="Cart" className="hdr-badge ibtn"><Icon name="bag" />{cartCount > 0 && <i>{cartCount}</i>}</Link>
           </div>
         </div>

@@ -5,6 +5,7 @@ import { radius, shadow, gap as gapTok } from '../theme/tokens'
 import Icon from './Icon'
 import Img from './Img'
 import Button from './Button'
+import { useOwnerView } from '../owner/OwnerView'
 import Tilt from './Tilt'
 
 const CUR = import.meta.env.VITE_CURRENCY || 'USD'
@@ -26,6 +27,9 @@ const num = (v) => (v === undefined || v === null || v === '' || Number.isNaN(Nu
 export default function ProductCard({ product: p, card, onOpen }) {
   const c = merge(DEFAULT_CARD, card)
   const { addToCart, toggleWish, isWished } = useShop()
+  const ov = useOwnerView()
+  const owner = !!ov?.owner                       // the shop's own owner sees owner tools instead of cart / wishlist
+  const offer = owner ? ov.offerFor(p.id) : null
   const discount = p.price && p.originalPrice && p.originalPrice > p.price
     ? Math.round((1 - p.price / p.originalPrice) * 100) : 0
   const bordered = c.border?.enabled || c.style === 'bordered'
@@ -47,13 +51,18 @@ export default function ProductCard({ product: p, card, onOpen }) {
         {c.show_badge && (p.badge || discount > 0) && (
           <span className={`badge ${p.badge === 'NEW' ? 'new' : ''}`}>{p.badge || 'SALE'}</span>
         )}
-        {c.show_wishlist && (
+        {c.show_wishlist && !owner && (
           <button className={`wish ${wished ? 'on' : ''}`} aria-label={wished ? 'Remove from wishlist' : 'Add to wishlist'}
             aria-pressed={wished} onClick={(e) => { e.stopPropagation(); toggleWish(p) }}>
             <Icon name="heart" size={18} fill={wished} />
           </button>
         )}
-        {c.show_add_to_cart && (
+        {owner && (
+          <button type="button" className={`ov-chip ${offer ? 'live' : ''}`} onClick={(e) => { e.stopPropagation(); ov.manage() }}>
+            {offer ? `${offer.gameName || 'Game'} · ${offer.percent}% off` : 'Add game offer'}
+          </button>
+        )}
+        {c.show_add_to_cart && !owner && (
           <Button cfg={{ ...c.button, size: 'small' }} full className="quick-add" onClick={(e) => { e.stopPropagation(); addToCart(p) }}>Add to cart</Button>
         )}
       </div>
@@ -76,7 +85,7 @@ export default function ProductCard({ product: p, card, onOpen }) {
         {c.show_stock_status && p.stock != null && (
           <span className={p.stock > 0 ? 'ok small' : 'bad small'}>{p.stock > 0 ? 'In stock' : 'Out of stock'}</span>
         )}
-        {c.show_add_to_cart && (
+        {c.show_add_to_cart && !owner && (
           <Button cfg={c.button} full className="body-add" onClick={(e) => { e.stopPropagation(); addToCart(p) }}>Add to cart</Button>
         )}
       </div>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { awardCoupon } from './wallet';
+import { useWinCoupon } from '../offers/useWinCoupon';
 import { useGameFont, CouponToast } from './GameUi';
 
 type Segment = {
@@ -48,6 +48,7 @@ export default function WheelPicker() {
   const [statusLive, setStatusLive] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [coupon, setCoupon] = useState<any>(null);
+  const win = useWinCoupon('wheel', 10);
   useGameFont('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Space+Grotesk:wght@400;500;600&display=swap', 'gf-wheel');
 
   const wheelGroupRef = useRef<SVGGElement>(null);
@@ -183,7 +184,7 @@ export default function WheelPicker() {
       setStatusText('Click the wheel to spin');
       setStatusLive(true);
       const pct = [5, 10, 15, 20][Math.floor(Math.random() * 4)];
-      setCoupon(awardCoupon({ game: 'wheel', percent: pct }));
+      setCoupon(win(pct));
       setModalOpen(true);
       burstConfetti();
     } else {
@@ -194,7 +195,7 @@ export default function WheelPicker() {
         setStatusLive(true);
       }, 1600);
     }
-  }, [burstConfetti]);
+  }, [burstConfetti, win]);
 
   const spin = useCallback(() => {
     if (spinningRef.current) return;

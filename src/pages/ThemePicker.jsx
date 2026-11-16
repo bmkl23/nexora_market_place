@@ -5,6 +5,8 @@ import { merge } from '../config/merge'
 import { DEFAULT_THEME } from '../config/defaults'
 import { fontStack, radius, readable } from '../theme/tokens'
 import Tilt from '../components/Tilt'
+import DesignWizard from '../design/DesignWizard'
+import { saveDesign } from '../design/save'
 
 export const SELECTED_KEY = 'nexora.selectedDesign'
 const unwrap = (list) => (Array.isArray(list) ? list : list?.designs || list?.items || [])
@@ -40,9 +42,6 @@ export default function ThemePicker() {
   const [state, setState] = useState('loading') // loading | ready | error
   const [error, setError] = useState('')
   const [modal, setModal] = useState(false)
-  const [desc, setDesc] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [genError, setGenError] = useState('')
 
   const load = useCallback(async (selectNewest = false) => {
     setState('loading')
@@ -55,12 +54,8 @@ export default function ThemePicker() {
   }, [])
   useEffect(() => { load() }, [load])
 
-  const generate = async () => {
-    setBusy(true); setGenError('')
-    try { await designsApi.create(desc.trim()); setModal(false); setDesc(''); await load(true) }
-    catch (e) { setGenError(e.message) }
-    finally { setBusy(false) }
-  }
+  // The wizard hands over the owner's answers; the new theme is then selected so it can be previewed straight away.
+  const createFromAnswers = async (answers) => { await saveDesign(answers); setModal(false); await load(true) }
   const proceed = () => { localStorage.setItem(SELECTED_KEY, String(selected)); nav('/preview') }
 
   // The background glow takes on the colours of whichever theme is selected.
@@ -74,7 +69,12 @@ export default function ThemePicker() {
         <Link className="picker-back" to="/owner">← Back to dashboard</Link>
         <p className="picker-eyebrow">NexOra configuration</p>
         <h1>Choose your store theme</h1>
-        <p className="picker-lead">Pick a starting point. You can generate a new one from a description at any time.</p>
+        <p className="picker-lead">Pick a starting point, or answer a few questions to design your own.</p>
+
+        <div className="picker-top-actions">
+          <button className="pbtn ghost" onClick={() => setModal(true)}>Create new theme</button>
+          <button className="pbtn" disabled={!selected} onClick={proceed}>Preview selected theme</button>
+        </div>
 
         {state === 'loading' && <p className="picker-note" role="status">Loading themes…</p>}
         {state === 'error' && (
@@ -106,28 +106,8 @@ export default function ThemePicker() {
           </div>
         )}
 
-        <div className="picker-actions">
-          <button className="pbtn ghost" onClick={() => setModal(true)}>Create new theme</button>
-          <button className="pbtn" disabled={!selected} onClick={proceed}>Preview selected theme</button>
-        </div>
 
-        {modal && (
-          <div className="modal-bg" onClick={() => !busy && setModal(false)}>
-            <div className="modal" role="dialog" aria-modal="true" aria-labelledby="mt" onClick={(e) => e.stopPropagation()}>
-              <h2 id="mt">Create a new theme</h2>
-              <p>Describe the design you want to generate.</p>
-              <label htmlFor="dd">Design description</label>
-              <textarea id="dd" rows={6} value={desc} onChange={(e) => setDesc(e.target.value)} disabled={busy}
-                placeholder="Example: Make it minimal with warm colors and rounded cards" />
-              {genError && <p className="picker-error-inline" role="alert">{genError}</p>}
-              {busy && <p className="picker-note" role="status">Generating. This can take a minute…</p>}
-              <div className="modal-actions">
-                <button className="pbtn ghost" onClick={() => setModal(false)} disabled={busy}>Cancel</button>
-                <button className="pbtn" onClick={generate} disabled={busy || desc.trim().length < 10}>{busy ? 'Generating…' : 'Generate theme'}</button>
-              </div>
-            </div>
-          </div>
-        )}
+        {modal && <DesignWizard onClose={() => setModal(false)} onCreate={createFromAnswers} />}
       </main>
     </div>
   )

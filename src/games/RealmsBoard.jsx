@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { startGame } from './realms/game'
-import { awardCoupon } from './wallet'
+import { useWinCoupon } from '../offers/useWinCoupon'
 import { useGameFont, CouponToast } from './GameUi'
 
 // Full-screen Realms of the Ring battle board (3D, live game API at /design-api/mighty-ring).
 export default function RealmsBoard() {
   const [coupon, setCoupon] = useState(null)
+  const win = useWinCoupon('mighty-ring', 15)
+  const winRef = useRef(win); winRef.current = win
   useGameFont('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;600&display=swap', 'gf-realms')
 
   // the board's own stylesheet is page-wide (html/body/#ids), so load it only while this page is open
@@ -19,7 +21,7 @@ export default function RealmsBoard() {
     let dead = false, stop
     ;(async () => {
       const THREE = await import('three128') // the board was written for three r128
-      if (!dead) stop = startGame(THREE, { onEnd: (kind) => { if (kind === 'victory') setCoupon(awardCoupon({ game: 'mighty-ring', percent: 15 })) } })
+      if (!dead) stop = startGame(THREE, { onEnd: (kind) => { if (kind === 'victory') setCoupon(winRef.current()) } })
     })()
     return () => { dead = true; if (stop) stop() }
   }, [])

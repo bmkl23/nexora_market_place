@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useStore } from '../theme/ThemeProvider'
 import { useShop } from '../state/ShopState'
+import { useOwnerView } from '../owner/OwnerView'
 import { merge } from '../config/merge'
 import { DEFAULT_HEADER, DEFAULT_NAV, DEFAULT_MOBILE_NAV, DEFAULT_SEARCH } from '../config/defaults'
 import { HEADER_H, radius, shadow } from '../theme/tokens'
@@ -8,9 +10,11 @@ import Icon from '../components/Icon'
 
 const WIDTH = { thin: 1, medium: 2, thick: 3 }
 
-export default function Header({ logo, categories = [] }) {
+export default function Header({ logo, categories = [], onSearch }) {
+  const navigate = useNavigate()
   const { config, bp } = useStore()
   const { cartCount, wishCount } = useShop()
+  const ownerView = !!useOwnerView()?.owner
   const h = merge(DEFAULT_HEADER, config.header)
   const nav = merge(DEFAULT_NAV, config.navigation)
   const mnav = merge(DEFAULT_MOBILE_NAV, config.mobile_navigation)
@@ -43,14 +47,16 @@ export default function Header({ logo, categories = [] }) {
     borderRadius: b?.enabled ? radius(b.radius === 'medium' ? 'none' : b.radius) : 0,
   }
   const bottomBar = compact && mnav.enabled && mnav.style === 'bottom_bar'
-  const submit = (e) => { e.preventDefault() /* TODO: navigate to /search?q= */ }
+  const toProducts = () => document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' })
+  const go = (label) => (e) => { e.preventDefault(); setOpen(false); label === 'Home' ? window.scrollTo({ top: 0, behavior: 'smooth' }) : toProducts() }
+  const submit = (e) => { e.preventDefault(); toProducts() }
+  const typing = (e) => { setQ(e.target.value); onSearch?.(e.target.value) }
 
   const actions = (
     <div className="hdr-actions">
       {h.show_search && compact && <button aria-label="Search"><Icon name="search" /></button>}
-      {h.show_wishlist && <button aria-label="Wishlist" className="hdr-badge"><Icon name="heart" />{wishCount > 0 && <i>{wishCount}</i>}</button>}
       {h.show_account && !compact && <button aria-label="Account"><Icon name="user" /></button>}
-      {h.show_cart && <button aria-label="Cart" className="hdr-badge"><Icon name="bag" />{cartCount > 0 && <i>{cartCount}</i>}</button>}
+      {h.show_cart && !ownerView && <button aria-label="Cart" className="hdr-badge" onClick={() => navigate('/cart')}><Icon name="bag" />{cartCount > 0 && <i>{cartCount}</i>}</button>}
     </div>
   )
 
@@ -63,12 +69,12 @@ export default function Header({ logo, categories = [] }) {
           )}
           {h.show_logo && <a className="logo" href={window.location.pathname}>{logo}</a>}
           {!compact && nav.enabled && (
-            <nav className="hdr-nav" aria-label="Main">{links.map((l, i) => <a key={l} className={i === 0 ? 'on' : ''} href="#" onClick={(e) => e.preventDefault()}>{l}</a>)}</nav>
+            <nav className="hdr-nav" aria-label="Main">{links.map((l, i) => <a key={l} className={i === 0 ? 'on' : ''} href="#" onClick={go(l)}>{l}</a>)}</nav>
           )}
           {!compact && h.show_search && search.enabled && (
             <form className="hdr-search" onSubmit={submit} role="search">
               <Icon name="search" size={16} />
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={search.placeholder} aria-label="Search products" />
+              <input value={q} onChange={typing} placeholder={search.placeholder} aria-label="Search products" />
             </form>
           )}
           {actions}
@@ -84,10 +90,10 @@ export default function Header({ logo, categories = [] }) {
             </div>
             {search.enabled && (
               <form className="hdr-search full" onSubmit={submit} role="search">
-                <Icon name="search" size={16} /><input placeholder={search.placeholder} aria-label="Search products" />
+                <Icon name="search" size={16} /><input value={q} onChange={typing} placeholder={search.placeholder} aria-label="Search products" />
               </form>
             )}
-            <nav>{links.map((l) => <a key={l} href="#" onClick={(e) => { e.preventDefault(); setOpen(false) }}>{l}</a>)}</nav>
+            <nav>{links.map((l) => <a key={l} href="#" onClick={go(l)}>{l}</a>)}</nav>
           </div>
         </div>
       )}
@@ -97,8 +103,7 @@ export default function Header({ logo, categories = [] }) {
           {mnav.show_home && <a href={window.location.pathname}><Icon name="home" /><span>Home</span></a>}
           {mnav.show_categories && <a href="#" onClick={(e) => e.preventDefault()}><Icon name="grid" /><span>Shop</span></a>}
           {mnav.show_search && <a href="#" onClick={(e) => e.preventDefault()}><Icon name="search" /><span>Search</span></a>}
-          {mnav.show_wishlist && <a href="#" onClick={(e) => e.preventDefault()}><Icon name="heart" /><span>Saved</span></a>}
-          {mnav.show_cart && <a href="#" onClick={(e) => e.preventDefault()}><Icon name="bag" /><span>Cart{cartCount ? ` (${cartCount})` : ''}</span></a>}
+          {mnav.show_cart && !ownerView && <a href="#" onClick={(e) => e.preventDefault()}><Icon name="bag" /><span>Cart{cartCount ? ` (${cartCount})` : ''}</span></a>}
           {mnav.show_account && <a href="#" onClick={(e) => e.preventDefault()}><Icon name="user" /><span>Account</span></a>}
         </nav>
       )}

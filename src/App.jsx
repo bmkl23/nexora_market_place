@@ -8,12 +8,15 @@ import ShopsPage from './pages/ShopsPage'
 import { LoginPage, RegisterPage } from './pages/AuthPages'
 import { CartPage } from './pages/Misc'
 import { PrivacyPage, TermsPage } from './pages/Legal'
-import { PlayHub, GamePage } from './pages/Play'
+import { PlayHub, GamesHub, GamePage } from './pages/Play'
+import OffersPage from './offers/OffersPage'
 import { OwnerDashboard, AdminDashboard } from './pages/Dashboards'
 import StorefrontPage from './pages/StorefrontPage'
 import ThemePicker from './pages/ThemePicker'
 import RealmsBoard from './games/RealmsBoard'
 import FullGame from './pages/FullGame'
+import ManageProducts from './pages/ManageProducts'
+import CreateShop from './pages/CreateShop'
 
 export default function App() {
   return (
@@ -25,6 +28,8 @@ export default function App() {
             <Route path="/shops" element={<ShopsPage />} />
             <Route path="/c/:category" element={<ShopsPage />} />
             <Route path="/play" element={<PlayHub />} />
+            <Route path="/play/games" element={<GamesHub />} />
+            <Route path="/play/offers" element={<OffersPage />} />
             <Route path="/play/:id" element={<GamePage />} />
             <Route path="/cart" element={<CartPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
@@ -32,6 +37,8 @@ export default function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/owner" element={<RequireRole roles={['owner']}><OwnerDashboard /></RequireRole>} />
+            <Route path="/owner/shop/new" element={<RequireRole roles={['owner']}><CreateShop /></RequireRole>} />
+            <Route path="/owner/shop/:shopId/products" element={<RequireRole roles={['owner']}><ManageProducts /></RequireRole>} />
             <Route path="/admin" element={<RequireRole roles={['admin']}><AdminDashboard /></RequireRole>} />
           </Route>
           {/* Shop pages use their own LLM theme, not the marketplace look */}

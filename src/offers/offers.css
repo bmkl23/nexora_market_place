@@ -1,0 +1,50 @@
+/* ---- Play & Save chooser: two big cards ---- */
+.play-choose{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4rem}
+.play-card{display:grid;gap:.6rem;align-content:start;padding:clamp(1.4rem,3vw,2.2rem);border-radius:24px;border:1px solid rgba(255,255,255,.35);
+  background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 24px 50px -30px rgba(0,0,0,.45);
+  transition:transform .25s,box-shadow .25s;color:#111827}
+.play-card:hover{transform:translateY(-4px);box-shadow:0 30px 60px -28px rgba(0,0,0,.5)}
+.play-card h2{font-size:clamp(1.3rem,2.6vw,1.8rem);margin:0}
+.play-card p{margin:0;color:#4b5563}
+.play-card-ico{font-size:2.4rem;line-height:1}
+.play-card.offers{background:linear-gradient(135deg,rgba(255,244,214,.9),rgba(255,255,255,.8))}
+.play-card.games{background:linear-gradient(135deg,rgba(226,220,250,.9),rgba(255,255,255,.8))}
+@media(max-width:639px){.play-choose{grid-template-columns:1fr}}
+
+/* ---- Available Game Offers ---- */
+.of-filters{display:flex;gap:.5rem;flex-wrap:wrap;margin:0 0 1.2rem}
+.of-filters button{padding:.5rem 1rem;border-radius:99px;border:1px solid var(--border);background:rgba(255,255,255,.75);font:inherit;font-weight:600;font-size:.88rem;cursor:pointer;color:#111827}
+.of-filters button.on{background:#111827;color:#fff;border-color:#111827}
+.of-card{display:grid;overflow:hidden;border-radius:20px;background:rgba(255,255,255,.85);border:1px solid var(--border);box-shadow:0 18px 40px -28px rgba(0,0,0,.4);color:#111827}
+.of-art{position:relative;aspect-ratio:4/3;background:#e5e7eb;overflow:hidden}
+.of-art img{width:100%;height:100%;object-fit:cover;display:block}
+.of-game{position:absolute;left:12px;top:12px;padding:.3rem .7rem;border-radius:99px;font-size:.75rem;font-weight:700;background:rgba(17,24,39,.8);color:#fff}
+.of-prize{position:absolute;right:12px;bottom:12px;padding:.4rem .9rem;border-radius:99px;font-weight:800;background:#f5d76e;color:#1b1206;box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.of-body{display:grid;gap:.4rem;padding:1rem 1.1rem 1.2rem}
+.of-body h3{margin:0;font-size:1.1rem}.of-body p{margin:0;color:#6b7280;font-size:.9rem}
+.of-play{justify-self:start;margin-top:.4rem;display:inline-flex;align-items:center;gap:.4rem}
+
+/* ---- Owner: game offer panel under a product ---- */
+.pm-list li{flex-wrap:wrap}
+.pm-actions{display:grid;gap:.4rem}
+.po-panel{flex:1 1 100%;display:grid;gap:.7rem;padding:1rem;border-radius:12px;background:var(--bg);border:1px dashed var(--border)}
+.po-panel h4{margin:0;font-size:.98rem}
+.po-note{margin:0;font-size:.88rem;opacity:.75}
+.po-list{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.pm-list .po-list li{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem;padding:.55rem .7rem;border-radius:10px;background:var(--surface);border:1px solid var(--border)}
+.po-list li>span:first-child{flex:1;min-width:140px}
+.po-add{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.po-add select,.po-add input{padding:.5rem .7rem;border-radius:var(--radius);border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit}
+.po-pct{display:flex;align-items:center;gap:.4rem;font-weight:600;font-size:.88rem}
+.po-pct input{width:76px}
+
+/* ---- Cart: game coupon line ---- */
+.cart-coupon{display:inline-block;margin-top:.2rem;padding:.15rem .6rem;border-radius:99px;font-size:.78rem;font-weight:700;background:#fef3c7;color:#92400e}
+.cart-saved{color:#166534}
+
+/* ---- 3D models on the Play & Save cards ---- */
+.m3d{width:100%;height:190px;margin:-.4rem 0 .2rem;cursor:grab}
+.m3d canvas{display:block}
+.play-card{overflow:hidden}
+.of-card .of-prize{white-space:nowrap}
+.mp-debug{margin-top:1rem}.mp-debug pre{max-height:300px;overflow:auto;padding:.8rem;border-radius:12px;background:#0f172a;color:#d7dbff;white-space:pre-wrap;font-size:.78rem}

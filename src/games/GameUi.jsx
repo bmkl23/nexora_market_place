@@ -12,7 +12,7 @@ export function CouponToast({ coupon, onClose, tone = 'dark' }) {
     <div className={`gm-coupon ${tone}`} role="status">
       <b>{coupon.percent}% off unlocked</b>
       <code>{coupon.code}</code>
-      <small>Saved to your coupon wallet. Use it at checkout.</small>
+      <small>{coupon.productName ? `Valid on ${coupon.productName}. Applied in your cart.` : 'Saved to your coupon wallet. Use it at checkout.'}</small>
       <button type="button" onClick={onClose}>Nice</button>
     </div>
   )

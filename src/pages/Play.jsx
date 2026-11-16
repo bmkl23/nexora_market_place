@@ -3,17 +3,45 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { GAMES } from '../market/config'
 import { readCoupons } from '../games/wallet'
 import Icon from '../components/Icon'
+import Model3D from '../offers/Model3D'
 
 const FULL = { 'mighty-ring': '/play/mighty-ring/battle', wheel: '/play/wheel/full', runner: '/play/runner/full' }
 
+// /play  -> two cards: Available Game Offers (product prizes set by shop owners) and Play Games (the normal games).
 export function PlayHub() {
   const [n, setN] = useState(() => readCoupons().length)
   useEffect(() => { const f = () => setN(readCoupons().length); window.addEventListener('nexora:coupons', f); return () => window.removeEventListener('nexora:coupons', f) }, [])
   return (
     <div className="container section page-top">
       <div className="sec-head">
-        <div><h1 className="page-title">Play &amp; Save</h1><p className="sec-sub">Win a game, earn a coupon, use it at checkout.</p></div>
+        <div><h1 className="page-title">Play &amp; Save</h1><p className="sec-sub">Win a game, earn a coupon, use it in your cart.</p></div>
         <span className="mk-chip"><i /> {n} {n === 1 ? 'coupon' : 'coupons'} won</span>
+      </div>
+      <div className="play-choose">
+        <Link to="/play/offers" className="play-card offers">
+          <Model3D kind="gift" />
+          <h2>Available Game Offers</h2>
+          <p>Shop owners put a discount on a product. Play the game they picked and win it.</p>
+          <span className="shop-go">See offers <Icon name="arrow" size={16} /></span>
+        </Link>
+        <Link to="/play/games" className="play-card games">
+          <Model3D kind="pad" />
+          <h2>Play Games</h2>
+          <p>Mighty Ring, Wheel Picker and Forest Run. Just for fun, with a general coupon when you win.</p>
+          <span className="shop-go">Play games <Icon name="arrow" size={16} /></span>
+        </Link>
+      </div>
+    </div>
+  )
+}
+
+// /play/games -> the normal game list (what /play used to show)
+export function GamesHub() {
+  return (
+    <div className="container section page-top">
+      <Link to="/play" className="mk-link back-link glass-pill">← Play &amp; Save</Link>
+      <div className="sec-head">
+        <div><h1 className="page-title">Play Games</h1><p className="sec-sub">Pick a game. A win gives you a general coupon.</p></div>
       </div>
       <div className="shops-grid">
         {GAMES.map((g) => (
@@ -40,7 +68,7 @@ export function GamePage() {
 
   return (
     <div className="container section page-top gs">
-      <Link to="/play" className="mk-link back-link glass-pill">← All games</Link>
+      <Link to="/play/games" className="mk-link back-link glass-pill">← All games</Link>
 
       <section className="gs-hero" style={{ '--gs-tint': game.tint, '--gs-bg': game.heroBg || game.tint }}>
         <div className="gs-hero-img" style={{ backgroundImage: `url(${game.hero})`, backgroundSize: game.heroFit || 'cover' }} aria-hidden="true" />
