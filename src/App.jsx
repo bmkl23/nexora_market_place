@@ -10,13 +10,21 @@ import { CartPage } from './pages/Misc'
 import { PrivacyPage, TermsPage } from './pages/Legal'
 import { PlayHub, GamesHub, GamePage } from './pages/Play'
 import OffersPage from './offers/OffersPage'
-import { OwnerDashboard, AdminDashboard } from './pages/Dashboards'
+import { OwnerDashboard } from './pages/Dashboards'
 import StorefrontPage from './pages/StorefrontPage'
 import ThemePicker from './pages/ThemePicker'
 import RealmsBoard from './games/RealmsBoard'
 import FullGame from './pages/FullGame'
 import ManageProducts from './pages/ManageProducts'
 import CreateShop from './pages/CreateShop'
+import { TechGuard, TechRegister, OnlyRole } from './tech/TechPage'
+import TechLogin from './tech/TechLogin'
+import MarketAdmin from './admin/MarketAdmin'
+import TechLayout from './tech/TechLayout'
+import TechHome from './tech/TechHome'
+import { TechProducts, TechProduct, TechBids } from './tech/TechPages'
+import { TechOwnerHome, TechAddProduct } from './tech/TechOwner'
+import TechAdmin from './tech/TechAdmin'
 
 export default function App() {
   return (
@@ -39,7 +47,21 @@ export default function App() {
             <Route path="/owner" element={<RequireRole roles={['owner']}><OwnerDashboard /></RequireRole>} />
             <Route path="/owner/shop/new" element={<RequireRole roles={['owner']}><CreateShop /></RequireRole>} />
             <Route path="/owner/shop/:shopId/products" element={<RequireRole roles={['owner']}><ManageProducts /></RequireRole>} />
-            <Route path="/admin" element={<RequireRole roles={['admin']}><AdminDashboard /></RequireRole>} />
+            <Route path="/admin" element={<RequireRole roles={['admin']}><MarketAdmin /></RequireRole>} />
+          </Route>
+          {/* Tech Marketplace has its own header/footer. Pages inside TechGuard need Tech access. */}
+          <Route element={<TechLayout />}>
+            <Route path="/tech/login" element={<TechLogin />} />
+            <Route path="/tech/register" element={<TechRegister />} />
+            <Route path="/tech/admin" element={<RequireRole roles={['admin']}><TechAdmin /></RequireRole>} />
+            <Route element={<TechGuard />}>
+              <Route path="/tech" element={<TechHome />} />
+              <Route path="/tech/products" element={<OnlyRole role="user"><TechProducts /></OnlyRole>} />
+              <Route path="/tech/products/:id" element={<OnlyRole role="user"><TechProduct /></OnlyRole>} />
+              <Route path="/tech/bids" element={<OnlyRole role="user"><TechBids /></OnlyRole>} />
+              <Route path="/tech/owner" element={<OnlyRole role="owner"><TechOwnerHome /></OnlyRole>} />
+              <Route path="/tech/owner/new" element={<OnlyRole role="owner"><TechAddProduct /></OnlyRole>} />
+            </Route>
           </Route>
           {/* Shop pages use their own LLM theme, not the marketplace look */}
           <Route path="/shop/:category/:shopId" element={<StorefrontPage />} />

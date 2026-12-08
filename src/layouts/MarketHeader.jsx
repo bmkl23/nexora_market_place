@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useStore } from '../theme/ThemeProvider'
 import { useAuth, homeFor } from '../auth/AuthContext'
 import { useShop } from '../state/ShopState'
 import { useCategories } from '../hooks/useShops'
 import Icon from '../components/Icon'
+import SpaceSwitch from '../tech/SpaceSwitch'
 
 const LINKS = [{ to: '/', label: 'Home', end: true }, { to: '/shops', label: 'All shops' }, { to: '/play', label: 'Play & Save' }]
 
@@ -17,6 +18,7 @@ export default function MarketHeader() {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const [q, setQ] = useState(''), [cat, setCat] = useState('')
+  const { pathname } = useLocation()
   const compact = bp === 'mobile' || bp === 'tablet'
 
   useEffect(() => {
@@ -44,6 +46,7 @@ export default function MarketHeader() {
   return (
     <>
       <header className={`hdr mk-hdr ${scrolled ? 'scrolled' : ''}`} style={{ '--hdr-h': '66px', position: 'sticky', color: 'var(--text)' }}>
+        {!compact && <div className="mk-spacebar"><div className="container"><SpaceSwitch /></div></div>}
         <div className="mk-top">
         <div className="container hdr-row">
           {compact && <button className="hdr-menu" aria-label="Open menu" onClick={() => setOpen(true)}><Icon name="menu" /></button>}
@@ -51,7 +54,8 @@ export default function MarketHeader() {
           {!compact && <SearchBox />}
           <div className="hdr-actions">
             {!compact && (auth
-              ? <><Link className="mk-acct" to={homeFor(auth.role)}><small>Hello, {auth.role}</small><b>Dashboard</b></Link>
+              ? <>{auth.role === 'admin' && <Link className="mk-acct mk-approvals" to="/admin"><small>Admin</small><b>Marketplace approvals</b></Link>}
+                  <Link className="mk-acct" to={homeFor(auth.role)}><small>Hello, {auth.role}</small><b>Dashboard</b></Link>
                   <button className="mk-acct as-btn" onClick={logout}><small>Not you?</small><b>Log out</b></button></>
               : <Link className="mk-acct" to="/login"><small>Hello, sign in</small><b>Seller / Admin</b></Link>)}
             <Link to="/cart" aria-label="Cart" className="hdr-badge ibtn"><Icon name="bag" />{cartCount > 0 && <i>{cartCount}</i>}</Link>
@@ -59,7 +63,7 @@ export default function MarketHeader() {
         </div>
         {compact && <div className="container mk-mobsearch"><SearchBox full /></div>}
         </div>
-        {!compact && (
+        {!compact && !pathname.startsWith('/play') && (
           <nav className="mk-subnav" aria-label="Main">
             <div className="container mk-subnav-in">
               {LINKS.map((l) => <NavLink key={l.to} to={l.to} end={l.end} className={cls}>{l.label}</NavLink>)}
@@ -77,12 +81,13 @@ export default function MarketHeader() {
             <div className="drawer-top"><span className="logo"><span className="logo-mark" aria-hidden="true" />NexOra</span>
               <button aria-label="Close menu" onClick={() => setOpen(false)}><Icon name="close" /></button></div>
             <nav>
+              <SpaceSwitch onNavigate={() => setOpen(false)} />
               {LINKS.map((l) => <NavLink key={l.to} to={l.to} end={l.end} onClick={() => setOpen(false)}>{l.label}</NavLink>)}
               <h4 className="drawer-h">Categories</h4>
               {cats.map((c) => <NavLink key={c} to={`/c/${encodeURIComponent(c)}`} onClick={() => setOpen(false)}>{c}</NavLink>)}
               <h4 className="drawer-h">Account</h4>
               {auth
-                ? <><Link to={homeFor(auth.role)} onClick={() => setOpen(false)}>Dashboard</Link>
+                ? <>{auth.role === 'admin' && <Link to="/admin" onClick={() => setOpen(false)}>Marketplace approvals</Link>}<Link to={homeFor(auth.role)} onClick={() => setOpen(false)}>Dashboard</Link>
                     <a href="#" onClick={(e) => { e.preventDefault(); logout(); setOpen(false) }}>Log out</a></>
                 : <><Link to="/login" onClick={() => setOpen(false)}>Seller / Admin log in</Link><Link to="/register" onClick={() => setOpen(false)}>Open a shop</Link></>}
             </nav>

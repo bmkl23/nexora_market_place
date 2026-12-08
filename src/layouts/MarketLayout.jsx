@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import { MARKET_CONFIG, BG_IMAGE } from '../market/config'
+import GameBg from '../market/GameBg'
 import MarketHeader from './MarketHeader'
 import MarketFooter from './MarketFooter'
 
@@ -22,10 +23,11 @@ function PhotoBg() {
 }
 
 export default function MarketLayout() {
+  const game = useLocation().pathname.startsWith('/play')
   return (
     <ThemeProvider config={MARKET_CONFIG}>
       <div className="page mkt">
-        <PhotoBg />
+        {game ? <GameBg /> : <PhotoBg />}
         <div className="ambient" aria-hidden="true"><i /><i /></div>
         <ScrollTop />
         <MarketHeader />

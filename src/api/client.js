@@ -37,7 +37,8 @@ function messageFrom(data, status) {
 }
 
 // auth: false = never send token, 'optional' = send if logged in, true = required
-async function request(path, { method = 'GET', body, timeout = 90000, base = BASE, auth = false } = {}) {
+// keepAuth: a 401 here must NOT log the person out (used for the "is this owner a tech owner yet?" check)
+export async function request(path, { method = 'GET', body, timeout = 90000, base = BASE, auth = false, keepAuth = false } = {}) {
   const a = auth ? authStore.read() : null
   if (auth === true && !a) throw new ApiError('Please log in to continue.', 401)
   const ctrl = new AbortController()
@@ -51,7 +52,7 @@ async function request(path, { method = 'GET', body, timeout = 90000, base = BAS
     })
     const text = await res.text()
     const data = text ? safeJson(text) : null
-    if (res.status === 401 && a) { authStore.clear(); window.dispatchEvent(new Event('nexora:logout')) }
+    if (res.status === 401 && a && !keepAuth) { authStore.clear(); window.dispatchEvent(new Event('nexora:logout')) }
     if (!res.ok) throw new ApiError(messageFrom(data, res.status), res.status)
     return data
   } catch (e) {
@@ -94,4 +95,12 @@ export const gameOffersApi = {
     request('/game-offers', { method: 'POST', auth: true, body: { product_id, offering_id, shop_id, prize_type: 'product', prize } }),
   activate: (id) => request(`/game-offers/${id}/activate`, { method: 'PATCH', auth: true }),
   deactivate: (id) => request(`/game-offers/${id}/deactivate`, { method: 'PATCH', auth: true }),
+}
+
+// Marketplace admin: owners, shops and products. Each list can be a plain array or grouped ({ confirmed_x: [...], pending_x: [...] }).
+export const adminApi = {
+  owners: () => request('/admin/owners', { auth: true }),
+  shops: () => request('/admin/shops', { auth: true }),
+  products: () => request('/admin/products', { auth: true }),
+  setActive: (kind, id, on) => request(`/admin/${kind}/${encodeURIComponent(id)}/${on ? 'activate' : 'deactivate'}`, { method: 'PUT', auth: true }),
 }

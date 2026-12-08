@@ -3,7 +3,7 @@ import { authApi, authStore, parseLogin } from '../api/client'
 
 const Ctx = createContext(null)
 export const useAuth = () => useContext(Ctx)
-export const homeFor = (role) => (role === 'admin' ? '/admin' : '/owner')
+export const homeFor = (role) => (role === 'admin' ? '/admin' : role === 'user' ? '/tech' : '/owner')
 
 export function AuthProvider({ children }) {
   const [auth, setAuth] = useState(() => authStore.read())

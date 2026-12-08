@@ -8,6 +8,7 @@ import Model3D from '../offers/Model3D'
 const FULL = { 'mighty-ring': '/play/mighty-ring/battle', wheel: '/play/wheel/full', runner: '/play/runner/full' }
 
 // /play  -> two cards: Available Game Offers (product prizes set by shop owners) and Play Games (the normal games).
+import GameArt from '../market/GameArt'
 export function PlayHub() {
   const [n, setN] = useState(() => readCoupons().length)
   useEffect(() => { const f = () => setN(readCoupons().length); window.addEventListener('nexora:coupons', f); return () => window.removeEventListener('nexora:coupons', f) }, [])
@@ -17,18 +18,18 @@ export function PlayHub() {
         <div><h1 className="page-title">Play &amp; Save</h1><p className="sec-sub">Win a game, earn a coupon, use it in your cart.</p></div>
         <span className="mk-chip"><i /> {n} {n === 1 ? 'coupon' : 'coupons'} won</span>
       </div>
-      <div className="play-choose">
-        <Link to="/play/offers" className="play-card offers">
-          <Model3D kind="gift" />
-          <h2>Available Game Offers</h2>
-          <p>Shop owners put a discount on a product. Play the game they picked and win it.</p>
-          <span className="shop-go">See offers <Icon name="arrow" size={16} /></span>
+      <div className="play-choose gp-grid">
+        <Link to="/play/games" className="gp-tile gp-main">
+          <GameArt kind="games" />
+          <div className="gp-shade" />
+          <span className="gp-tag">Featured</span>
+          <div className="gp-info"><h2>Play Games</h2><p>Mighty Ring, Wheel Picker and Forest Run. Just for fun, with a general coupon when you win.</p><span className="gp-cta">Play games <Icon name="arrow" size={16} /></span></div>
         </Link>
-        <Link to="/play/games" className="play-card games">
-          <Model3D kind="pad" />
-          <h2>Play Games</h2>
-          <p>Mighty Ring, Wheel Picker and Forest Run. Just for fun, with a general coupon when you win.</p>
-          <span className="shop-go">Play games <Icon name="arrow" size={16} /></span>
+        <Link to="/play/offers" className="gp-tile gp-side">
+          <GameArt kind="offers" />
+          <div className="gp-shade" />
+          <span className="gp-tag">Shop offers</span>
+          <div className="gp-info"><h2>Available Game Offers</h2><p>Play the game a shop owner picked and win the discount.</p><span className="gp-cta">See offers <Icon name="arrow" size={16} /></span></div>
         </Link>
       </div>
     </div>

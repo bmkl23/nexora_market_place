@@ -17,7 +17,12 @@ export function LoginPage() {
   const submit = async (e) => {
     e.preventDefault(); setBusy(true); setErr('')
     try { const a = await login(contact.trim(), password); nav(loc.state?.from || homeFor(a.role), { replace: true }) }
-    catch (ex) { setErr([400, 401, 403, 422].includes(ex.status) ? 'That phone number or password is not right.' : ex.message) }
+    catch (ex) {
+      // 401 = wrong details. For 400/403/422 show what the server actually said (e.g. account not approved yet) when it said something.
+      const said = !/^Request failed/.test(ex.message)
+      if (/inactive/i.test(ex.message)) return setErr('Your account is waiting for admin approval. Please try again after it is approved.')
+      setErr(ex.status === 401 || ([400, 403, 422].includes(ex.status) && !said) ? 'That phone number or password is not right.' : ex.message)
+    }
     finally { setBusy(false) }
   }
   return (
