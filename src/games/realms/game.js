@@ -11,8 +11,9 @@ for(let i=0;i<26;i++){const e=document.createElement('div');e.className='ember';
 document.getElementById('startBtn').onclick=()=>{
  sfx.enter();
  document.getElementById('intro').classList.add('hide');
- const rs=document.getElementById('roleScreen');
- if(rs)rs.classList.add('show'); // next: choose Player or Computer
+ const rs=document.getElementById('roleScreen'),hs=document.getElementById('howScreen');
+ if(hs){hs.classList.add('show');const hb=document.getElementById('howBtn');if(hb)hb.onclick=()=>{sfx.enter();hs.classList.remove('show');if(rs)rs.classList.add('show');};} // next: how to play, then choose Player or Computer
+ else if(rs)rs.classList.add('show');
  else{roleChosen=true;document.getElementById('hud').style.opacity=1;} // safety fallback
  setTimeout(()=>{const i=document.getElementById('intro');if(i)i.style.display='none';},1300);
 };
@@ -20,6 +21,13 @@ document.getElementById('startBtn').onclick=()=>{
 const muteBtn=document.getElementById('muteBtn');
 if(muteBtn){const paint=()=>{muteBtn.textContent=sfx.isMuted()?'\u{1F507}':'\u{1F50A}';};paint();muteBtn.onclick=()=>{sfx.toggleMute();paint();};}
 const COLS='ABCDEF', N=6;
+// in-game names (the left-hand names from the mentor's character_mapping). Anything not in the list is shown with its own name.
+const DISPLAY_NAME={Angmar:'Varkhan',Aragorn:'Arvandor',Frodo:'Fennwick',Gandalf:'Eldrion',Gimli:'Brokkar',Gothmog:'Morghul',Legolas:'Sylvaris',
+ Orc3:'Grukash',Orc4:'Draznok',Orc5:'Vorgath',Orc6:'Kravok',Saruman:'Vaelthor'};
+// the backend may send either the original names (Frodo, Orc3 ...) or the new in-game names (Fennwick, Grukash ...) as piece keys: accept both
+const NEW2OLD={};Object.entries(DISPLAY_NAME).forEach(([o,n])=>{if(n!==o&&!/^Orc \d$/.test(n))NEW2OLD[n]=o;});
+const canon=n=>NEW2OLD[n]||n;
+const dn=n=>DISPLAY_NAME[canon(n)]||n;
 // maps each real character name from your API to a visual piece type + team
 const PIECE_INFO={
  Frodo:{type:'boy',team:'light'},Sam:{type:'statue',team:'light'},Gandalf:{type:'witch',team:'light'},
@@ -28,12 +36,13 @@ const PIECE_INFO={
  Orc4:{type:'demon',team:'mid'},Orc5:{type:'demon',team:'mid'},Orc6:{type:'demon',team:'mid'},
  Saruman:{type:'witch',team:'dark'},Angmar:{type:'crown',team:'dark'},Gothmog:{type:'demon',team:'dark'}
 };
+Object.entries(NEW2OLD).forEach(([n,o])=>{PIECE_INFO[n]=PIECE_INFO[o];});
 const API_BASE=(import.meta.env.VITE_DESIGN_API_BASE||'/design-api')+'/mighty-ring'; // proxied by Next.js route handlers (avoids https->http mixed-content on Vercel)
 // offline fallback — the exact two API payloads you shared, used if the live API can't be reached
-const FALLBACK_STATE={Frodo:'C1',Sam:'A1',Gandalf:'B1',Aragorn:'D1',Legolas:'E1',Gimli:'F1',Orc1:'A5',Orc2:'B5',Orc3:'C5',Orc4:'D5',Orc5:'E5',Orc6:'F5',Saruman:'B6',Angmar:'C6',Gothmog:'E6',turn:'player',has_ring:false,computer_won:false,player_won:false,draw:false};
-const FALLBACK_MOVES=[{"piece":"Frodo","from":"C1","to":"B2","capture":null},{"piece":"Frodo","from":"C1","to":"C2","capture":null},{"piece":"Frodo","from":"C1","to":"D2","capture":null},{"piece":"Sam","from":"A1","to":"A2","capture":null},{"piece":"Sam","from":"A1","to":"A3","capture":null},{"piece":"Sam","from":"A1","to":"A4","capture":null},{"piece":"Sam","from":"A1","to":"A5","capture":"Orc1"},{"piece":"Gandalf","from":"B1","to":"A2","capture":null},{"piece":"Gandalf","from":"B1","to":"C2","capture":null},{"piece":"Gandalf","from":"B1","to":"D3","capture":null},{"piece":"Gandalf","from":"B1","to":"E4","capture":null},{"piece":"Gandalf","from":"B1","to":"F5","capture":"Orc6"},{"piece":"Aragorn","from":"D1","to":"D2","capture":null},{"piece":"Aragorn","from":"D1","to":"D3","capture":null},{"piece":"Aragorn","from":"D1","to":"D4","capture":null},{"piece":"Aragorn","from":"D1","to":"D5","capture":"Orc4"},{"piece":"Aragorn","from":"D1","to":"C2","capture":null},{"piece":"Aragorn","from":"D1","to":"B3","capture":null},{"piece":"Aragorn","from":"D1","to":"A4","capture":null},{"piece":"Aragorn","from":"D1","to":"E2","capture":null},{"piece":"Aragorn","from":"D1","to":"F3","capture":null},{"piece":"Legolas","from":"E1","to":"D2","capture":null},{"piece":"Legolas","from":"E1","to":"C3","capture":null},{"piece":"Legolas","from":"E1","to":"B4","capture":null},{"piece":"Legolas","from":"E1","to":"A5","capture":"Orc1"},{"piece":"Legolas","from":"E1","to":"F2","capture":null},{"piece":"Gimli","from":"F1","to":"D2","capture":null},{"piece":"Gimli","from":"F1","to":"E3","capture":null}];
-const FALLBACK_NEXT_STATE={Frodo:'B2',Sam:'A2',Gandalf:'B1',Aragorn:'D1',Legolas:'E1',Gimli:'F1',Orc1:'A5',Orc2:'B5',Orc3:'C5',Orc4:'D5',Orc5:'E5',Orc6:'F5',Saruman:'B6',Angmar:'C6',Gothmog:'E6',turn:'player',has_ring:false,computer_won:false,player_won:false,draw:false};
-const FALLBACK_NEXT_MOVES=[{"piece":"Frodo","from":"B2","to":"A1","capture":null},{"piece":"Frodo","from":"B2","to":"A3","capture":null},{"piece":"Frodo","from":"B2","to":"B3","capture":null},{"piece":"Frodo","from":"B2","to":"C1","capture":null},{"piece":"Frodo","from":"B2","to":"C2","capture":null},{"piece":"Frodo","from":"B2","to":"C3","capture":null},{"piece":"Sam","from":"A2","to":"A1","capture":null},{"piece":"Sam","from":"A2","to":"A3","capture":null},{"piece":"Sam","from":"A2","to":"A4","capture":null},{"piece":"Sam","from":"A2","to":"A5","capture":"Orc1"},{"piece":"Gandalf","from":"B1","to":"C2","capture":null},{"piece":"Gandalf","from":"B1","to":"D3","capture":null},{"piece":"Gandalf","from":"B1","to":"E4","capture":null},{"piece":"Gandalf","from":"B1","to":"F5","capture":"Orc6"},{"piece":"Aragorn","from":"D1","to":"D2","capture":null},{"piece":"Aragorn","from":"D1","to":"D3","capture":null},{"piece":"Aragorn","from":"D1","to":"D4","capture":null},{"piece":"Aragorn","from":"D1","to":"D5","capture":"Orc4"},{"piece":"Aragorn","from":"D1","to":"C1","capture":null},{"piece":"Aragorn","from":"D1","to":"C2","capture":null},{"piece":"Aragorn","from":"D1","to":"B3","capture":null},{"piece":"Aragorn","from":"D1","to":"A4","capture":null},{"piece":"Aragorn","from":"D1","to":"E2","capture":null},{"piece":"Aragorn","from":"D1","to":"F3","capture":null},{"piece":"Legolas","from":"E1","to":"D2","capture":null},{"piece":"Legolas","from":"E1","to":"C3","capture":null},{"piece":"Legolas","from":"E1","to":"B4","capture":null},{"piece":"Legolas","from":"E1","to":"A5","capture":"Orc1"},{"piece":"Legolas","from":"E1","to":"F2","capture":null},{"piece":"Gimli","from":"F1","to":"D2","capture":null},{"piece":"Gimli","from":"F1","to":"E3","capture":null}];
+const FALLBACK_STATE={Frodo:'C1',Gandalf:'B1',Aragorn:'D1',Legolas:'E1',Gimli:'F1',Orc3:'C5',Orc4:'D5',Orc5:'E5',Orc6:'F5',Saruman:'B6',Angmar:'C6',Gothmog:'E6',turn:'player',has_ring:false,computer_won:false,player_won:false,draw:false};
+const FALLBACK_MOVES=[{"piece":"Frodo","from":"C1","to":"B2","capture":null},{"piece":"Frodo","from":"C1","to":"C2","capture":null},{"piece":"Frodo","from":"C1","to":"D2","capture":null},{"piece":"Gandalf","from":"B1","to":"A2","capture":null},{"piece":"Gandalf","from":"B1","to":"C2","capture":null},{"piece":"Gandalf","from":"B1","to":"D3","capture":null},{"piece":"Gandalf","from":"B1","to":"E4","capture":null},{"piece":"Gandalf","from":"B1","to":"F5","capture":"Orc6"},{"piece":"Aragorn","from":"D1","to":"D2","capture":null},{"piece":"Aragorn","from":"D1","to":"D3","capture":null},{"piece":"Aragorn","from":"D1","to":"D4","capture":null},{"piece":"Aragorn","from":"D1","to":"D5","capture":"Orc4"},{"piece":"Aragorn","from":"D1","to":"C2","capture":null},{"piece":"Aragorn","from":"D1","to":"B3","capture":null},{"piece":"Aragorn","from":"D1","to":"A4","capture":null},{"piece":"Aragorn","from":"D1","to":"E2","capture":null},{"piece":"Aragorn","from":"D1","to":"F3","capture":null},{"piece":"Legolas","from":"E1","to":"D2","capture":null},{"piece":"Legolas","from":"E1","to":"C3","capture":null},{"piece":"Legolas","from":"E1","to":"B4","capture":null},{"piece":"Legolas","from":"E1","to":"A5","capture":"Orc1"},{"piece":"Legolas","from":"E1","to":"F2","capture":null},{"piece":"Gimli","from":"F1","to":"D2","capture":null},{"piece":"Gimli","from":"F1","to":"E3","capture":null}];
+const FALLBACK_NEXT_STATE={Frodo:'B2',Gandalf:'B1',Aragorn:'D1',Legolas:'E1',Gimli:'F1',Orc3:'C5',Orc4:'D5',Orc5:'E5',Orc6:'F5',Saruman:'B6',Angmar:'C6',Gothmog:'E6',turn:'player',has_ring:false,computer_won:false,player_won:false,draw:false};
+const FALLBACK_NEXT_MOVES=[{"piece":"Frodo","from":"B2","to":"A1","capture":null},{"piece":"Frodo","from":"B2","to":"A3","capture":null},{"piece":"Frodo","from":"B2","to":"B3","capture":null},{"piece":"Frodo","from":"B2","to":"C1","capture":null},{"piece":"Frodo","from":"B2","to":"C2","capture":null},{"piece":"Frodo","from":"B2","to":"C3","capture":null},{"piece":"Gandalf","from":"B1","to":"C2","capture":null},{"piece":"Gandalf","from":"B1","to":"D3","capture":null},{"piece":"Gandalf","from":"B1","to":"E4","capture":null},{"piece":"Gandalf","from":"B1","to":"F5","capture":"Orc6"},{"piece":"Aragorn","from":"D1","to":"D2","capture":null},{"piece":"Aragorn","from":"D1","to":"D3","capture":null},{"piece":"Aragorn","from":"D1","to":"D4","capture":null},{"piece":"Aragorn","from":"D1","to":"D5","capture":"Orc4"},{"piece":"Aragorn","from":"D1","to":"C1","capture":null},{"piece":"Aragorn","from":"D1","to":"C2","capture":null},{"piece":"Aragorn","from":"D1","to":"B3","capture":null},{"piece":"Aragorn","from":"D1","to":"A4","capture":null},{"piece":"Aragorn","from":"D1","to":"E2","capture":null},{"piece":"Aragorn","from":"D1","to":"F3","capture":null},{"piece":"Legolas","from":"E1","to":"D2","capture":null},{"piece":"Legolas","from":"E1","to":"C3","capture":null},{"piece":"Legolas","from":"E1","to":"B4","capture":null},{"piece":"Legolas","from":"E1","to":"A5","capture":"Orc1"},{"piece":"Legolas","from":"E1","to":"F2","capture":null},{"piece":"Gimli","from":"F1","to":"D2","capture":null},{"piece":"Gimli","from":"F1","to":"E3","capture":null}];
 const cv=document.getElementById('c');
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
 R.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -169,13 +178,23 @@ for(let i=0;i<10;i++){
 
 const tiles=[];
 const pos=(c,r)=>new THREE.Vector3(c-(N-1)/2,0,(N-r)-(N-1)/2);
-const lightMat=new THREE.MeshStandardMaterial({map:maple,roughness:0.4,metalness:0.03});
-const darkMat=new THREE.MeshStandardMaterial({map:walnutSq,roughness:0.4,metalness:0.03});
+const TL=new THREE.TextureLoader();
+const ASSET='/realms/';
+// Middle-earth map laid UNDER the board; tiles are slightly see-through so the map shows through them
+const mapTex=TL.load(ASSET+'map.jpg');mapTex.repeat.set(756/1344,1);mapTex.offset.set((1-756/1344)/2,0);
+const mapPlane=new THREE.Mesh(new THREE.PlaneGeometry(N,N),new THREE.MeshBasicMaterial({map:mapTex}));
+mapPlane.rotation.x=-Math.PI/2;mapPlane.position.y=-0.015;scene.add(mapPlane);
+const TILE_OPACITY=0.5; // lower = map shows through the squares more
+const lightMat=new THREE.MeshStandardMaterial({map:maple,roughness:0.4,metalness:0.03,transparent:true,opacity:TILE_OPACITY});
+const darkMat=new THREE.MeshStandardMaterial({map:walnutSq,roughness:0.4,metalness:0.03,transparent:true,opacity:TILE_OPACITY});
+const palaceMat=new THREE.MeshBasicMaterial({map:TL.load(ASSET+'palace.jpg')}); // unlit + fully opaque so the picture is bright and clear
+const lavaMat=new THREE.MeshBasicMaterial({map:TL.load(ASSET+'lava.jpg')});
+const SPECIAL_TILES={A6:palaceMat,F6:lavaMat};
 for(let c=0;c<N;c++)for(let r=1;r<=N;r++){
- const dk=(c+r)%2===0;
- const m=new THREE.Mesh(new THREE.BoxGeometry(0.97,0.1,0.97),dk?darkMat:lightMat);
+ const dk=(c+r)%2===0,id=COLS[c]+r;
+ const m=new THREE.Mesh(new THREE.BoxGeometry(0.97,0.1,0.97),SPECIAL_TILES[id]||(dk?darkMat:lightMat));
  const p=pos(c,r);m.position.set(p.x,-0.02,p.z);m.receiveShadow=true;
- m.userData={tile:COLS[c]+r,piece:null};
+ m.userData={tile:id,piece:null};
  scene.add(m);tiles.push(m);
 }
 function label(txt){
@@ -279,7 +298,7 @@ let role=null,roleChosen=false; // role: 'player' (Fellowship) or 'computer' (Sh
 let offlineMode=false,gameOver=false; // offlineMode: initial API load failed, gameOver: win/lose/draw reached
 const mySide=()=>role==='computer'?'computer':'player'; // which side the human controls
 const isMine=n=>!!PIECE_INFO[n]&&(role==='computer'?PIECE_INFO[n].team!=='light':PIECE_INFO[n].team==='light');
-const oppName=()=>role==='computer'?'Fellowship':'Computer';
+const oppName=()=>role==='computer'?'Palace Guardians':'Shadow Army';
 function outcome(st){ // 'victory' | 'defeat' | 'draw' | null, from the human's point of view
  if(st.draw)return'draw';
  const won=role==='computer'?st.computer_won:st.player_won,lost=role==='computer'?st.player_won:st.computer_won;
@@ -288,10 +307,74 @@ function outcome(st){ // 'victory' | 'defeat' | 'draw' | null, from the human's 
 function tileXZ(tile){return pos(COLS.indexOf(tile[0]),+tile.slice(1));}
 function clearPieces(){Object.values(pieceGroups).forEach(g=>scene.remove(g));pieceGroups={};}
 function clearHighlights(){highlightMeshes.forEach(m=>scene.remove(m));highlightMeshes=[];}
+// ---- character art (billboard sprites: always face the camera, however the table is rotated) ----
+const ART={Angmar:'Angmar',Aragorn:'Aragorn',Frodo:'Frodo',Gandalf:'Gandalf',Gimli:'Gimli',Gothmog:'Gothmog',Legolas:'Legolas',
+ Orc1:'Orc1',Orc2:'Orc2',Sam:'Sam',Orc3:'Orc3',Orc4:'Orc4',Orc5:'Orc5',Orc6:'Orc6',Saruman:'Saruman'};
+Object.entries(NEW2OLD).forEach(([n,o])=>{ART[n]=ART[o];});
+const frodoName=st=>('Frodo' in st)?'Frodo':'Fennwick';
+const frodoGroup=()=>pieceGroups.Frodo||pieceGroups.Fennwick;
+const artTex={};
+function getArt(file){
+ if(!artTex[file]){const t=TL.load(ASSET+'chars/'+file+'.png');artTex[file]=t;}
+ return artTex[file];
+}
+const shadowTex=(()=>{const k=document.createElement('canvas');k.width=k.height=64;const x=k.getContext('2d');
+ const g=x.createRadialGradient(32,32,2,32,32,30);g.addColorStop(0,'rgba(0,0,0,0.55)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(k);})();
+const nameTex={};
+function nameLabel(name,team){ // little plaque with the character's in-game name, floats above the piece
+ const txt=dn(name),dark=team!=='light';
+ if(!nameTex[txt]){
+  const k=document.createElement('canvas');k.width=256;k.height=64;const x=k.getContext('2d');
+  x.font='700 30px Georgia,serif';const w=Math.min(244,x.measureText(txt).width+34);
+  x.fillStyle=dark?'rgba(60,12,10,0.82)':'rgba(14,34,52,0.82)';x.strokeStyle=dark?'#e0614c':'#e8c274';x.lineWidth=3;
+  const rx=(256-w)/2;x.beginPath();x.roundRect?x.roundRect(rx,10,w,44,12):x.rect(rx,10,w,44);x.fill();x.stroke();
+  x.fillStyle='#fff4d6';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,128,33);
+  nameTex[txt]=new THREE.CanvasTexture(k);
+ }
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:nameTex[txt],transparent:true,depthTest:false}));
+ sp.scale.set(0.8,0.2,1);sp.center.set(0.5,0);sp.position.y=0.95;sp.renderOrder=4;sp.userData.isLabel=true;
+ return sp;
+}
+function makePieceVisual(name,info){
+ const file=ART[name];
+ if(!file)return pieceMesh(info.type,info.team);
+ const grp=new THREE.Group();
+ const tex=getArt(file);
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,alphaTest:0.05}));
+ // size comes from the picture itself, so any replacement PNG (e.g. a new Sam.png) just works
+ const fit=()=>{const im=tex.image;if(!im||!im.height)return;const asp=im.width/im.height;let h=0.95;if(h*asp>1.0)h=1.0/asp;sp.scale.set(h*asp*0.92,h*0.92,1);};
+ if(tex.image)fit();else{sp.scale.set(0.7,0.9,1);const t0=tex.onUpdate;tex.onUpdate=function(){fit();tex.onUpdate=t0;};}
+ sp.center.set(0.5,0.04);sp.position.y=0.03;sp.userData.isArt=true;
+ grp.add(sp);
+ const sh=new THREE.Mesh(new THREE.PlaneGeometry(0.95,0.95),new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false}));
+ sh.rotation.x=-Math.PI/2;sh.position.y=0.035;grp.add(sh);
+ return grp;
+}
+// golden ring floating over Frodo while the API says has_ring = true
+const ringTex=(()=>{const k=document.createElement('canvas');k.width=k.height=128;const x=k.getContext('2d');
+ const g=x.createRadialGradient(64,64,10,64,64,62);g.addColorStop(0,'rgba(255,215,90,0.55)');g.addColorStop(1,'rgba(255,215,90,0)');x.fillStyle=g;x.fillRect(0,0,128,128);
+ x.lineWidth=13;x.strokeStyle='#f2c230';x.beginPath();x.ellipse(64,64,30,30,0,0,7);x.stroke();
+ x.lineWidth=4;x.strokeStyle='#fff3b0';x.beginPath();x.arc(64,64,34,3.6,5.2);x.stroke();
+ x.lineWidth=3;x.strokeStyle='#a87a10';x.beginPath();x.ellipse(64,64,24,24,0,0,7);x.stroke();
+ return new THREE.CanvasTexture(k);})();
+const RING_TEST=/[?&]ring=1/.test(location.search); // add ?ring=1 to the page URL to preview the ring without playing
+function updateRing(state){
+ const g=frodoGroup();if(!g)return;
+ const old=g.children.find(o=>o.userData&&o.userData.isRing);
+ const hasRing=!!(state&&(state.has_ring||state.hasRing||state.has_mighty_ring||state.ring));
+ if(state&&!hasRing&&!window.__ringWarned&&state[frodoName(state)]==='A6'){window.__ringWarned=true;console.warn('[realms] Fennwick is on A6 but the API did not send has_ring=true. State keys:',Object.keys(state),'has_ring =',state.has_ring);}
+ if(state&&(hasRing||RING_TEST)){
+  if(old)return;
+  const r=new THREE.Sprite(new THREE.SpriteMaterial({map:ringTex,transparent:true,depthTest:false}));
+  r.scale.set(0.42,0.42,1);r.position.y=1.42;r.renderOrder=5;r.userData={isRing:true};
+  g.add(r);
+ }else if(old){g.remove(old);}
+}
 function addPiece(name,val){
  const info=PIECE_INFO[name];if(!info||typeof val!=='string')return;
  const p=tileXZ(val);
- const grp=pieceMesh(info.type,info.team);
+ const grp=makePieceVisual(name,info);
+ grp.add(nameLabel(name,info.team));
  if(name==='Gothmog')grp.scale.set(1.25,1.25,1.25); // commander, slightly larger
  const hit=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.3,0.75,10),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=0.38;grp.add(hit); // small invisible click helper (kept inside the piece's own tile)
  grp.position.set(p.x,0,p.z);
@@ -302,6 +385,7 @@ function addPiece(name,val){
 function renderState(state){
  clearPieces();
  Object.entries(state).forEach(([name,val])=>addPiece(name,val));
+ updateRing(state);
 }
 // make the 3D pieces match a state exactly (safety net after animations)
 function syncMeshes(state){
@@ -311,6 +395,7 @@ function syncMeshes(state){
   if(!g){addPiece(name,val);return;}
   if(g.userData.tile!==val){const p=tileXZ(val);g.position.x=p.x;g.position.z=p.z;g.userData.tile=val;}
  });
+ updateRing(state);
 }
 function showHighlights(moves){
  clearHighlights();
@@ -367,14 +452,14 @@ function genAllMoves(state,side){
  });
  return all;
 }
-function applyMoveLocally(state,mv){const ns=Object.assign({},state);ns[mv.piece]=mv.to;if(mv.capture)delete ns[mv.capture];return ns;}
+function applyMoveLocally(state,mv){const ns=Object.assign({},state);ns[mv.piece]=mv.to;if(canon(mv.piece)==='Frodo'&&mv.to==='A6')ns.has_ring=true; if(mv.capture&&canon(mv.capture)==='Frodo')ns.has_ring=false;if(mv.capture)delete ns[mv.capture];return ns;}
 function offlineComputerTurn(){
  if(!gameState||gameState.turn!=='player'){
   const moves=genAllMoves(gameState,'computer');
   if(moves.length){
    const mv=moves[Math.floor(Math.random()*moves.length)];
    const ns=applyMoveLocally(gameState,mv);ns.turn='player';
-   applyNewState(ns,genAllMoves(ns,'player'),'Computer moved '+mv.piece+' to '+mv.to+' (offline simplified AI — connect '+API_BASE+' for the real rules).');
+   applyNewState(ns,genAllMoves(ns,'player'),'Computer moved '+dn(mv.piece)+' to '+mv.to+' (offline simplified AI — connect '+API_BASE+' for the real rules).');
   }else{
    const ns=Object.assign({},gameState);ns.player_won=true;applyNewState(ns,[],'No computer moves left — you win this offline demo round!');
   }
@@ -472,14 +557,14 @@ async function playReply(next){
  for(const m of movers){
   const cap=gone.find(n=>pieceGroups[n]&&pieceGroups[n].userData.tile===m.to)||null;
   if(isMine(m.name))console.warn('[game] the opponent reply moved one of YOUR pieces:',m.name,m.from,'->',m.to,'(check the backend)');
-  document.getElementById('s').textContent=oppName()+' moves '+m.name+'\u2026';
+  document.getElementById('s').textContent=oppName()+' moves '+dn(m.name)+'\u2026';
   markTile(m.from,0xffaa44,800);markTile(m.to,0xff3322,800); // show the computer\u2019s intention first
   await wait(420);
   sfx.computer(!!cap);
   const jobs=[movePiece(m.name,m.to,520)];
   if(cap)jobs.push(removePiece(cap,380));
   await Promise.all(jobs);
-  notes.push(oppName()+' moved '+m.name+' '+m.from+' \u2192 '+m.to+(cap?' and captured '+cap:''));
+  notes.push(oppName()+' moved '+dn(m.name)+' '+m.from+' \u2192 '+m.to+(cap?' and captured '+dn(cap):''));
  }
  for(const n of gone){if(pieceGroups[n])await removePiece(n);} // any capture not tied to a move
  return notes.join(' ; ');
@@ -501,7 +586,7 @@ function hideEnd(){clearInterval(fireTimer);const el=document.getElementById('en
 function showEnd(kind){
  const el=document.getElementById('endOverlay');if(!el)return;
  const shadow=role==='computer';
- const txt={victory:shadow?['VICTORY','The Fellowship is broken. The Shadow Kingdom reigns!']:['VICTORY','The Shadow Kingdom has fallen. The realm is saved!'],defeat:shadow?['DEFEATED','The Fellowship prevails\u2026 but the shadow will rise again.']:['DEFEATED','Darkness covers the land\u2026 but the fight is not over.'],draw:['DRAW','Neither side could claim the kingdom.']}[kind];
+ const txt={victory:shadow?['VICTORY','The Palace Guardians are broken. The Shadow Kingdom reigns!']:['VICTORY','The Shadow Kingdom has fallen. The realm is saved!'],defeat:shadow?['DEFEATED','The Palace Guardians prevail\u2026 but the shadow will rise again.']:['DEFEATED','Darkness covers the land\u2026 but the fight is not over.'],draw:['DRAW','Neither side could claim the kingdom.']}[kind];
  el.querySelector('h2').textContent=txt[0];el.querySelector('p').textContent=txt[1];
  el.className='show '+kind;
  if(opts.onEnd)opts.onEnd(kind,role);
@@ -640,10 +725,11 @@ function chooseRole(r){
  const rs=document.getElementById('roleScreen');if(rs)rs.classList.remove('show');
  document.getElementById('hud').style.opacity=1;
  const tag=document.getElementById('roleTag');
- if(tag){tag.textContent=r==='player'?'Playing as: Player \u00B7 Fellowship':'Playing as: Computer \u00B7 Shadow army';tag.className='show '+r;}
+ if(tag){tag.textContent=r==='player'?'Playing as: Palace Guardians':'Playing as: Shadow Army';tag.className='show '+r;}
  document.getElementById('s').textContent=r==='player'
-  ?'You lead the Fellowship \u2014 tap a piece to see its moves'
-  :'You command the Shadow army \u2014 tap one of your pieces to see its moves';
+  ?'You lead the Palace Guardians \u2014 tap a piece to see its moves'
+  :'You command the Shadow Army \u2014 tap one of your pieces to see its moves';
+ [palaceMat,lavaMat].forEach(m=>{m.map.center.set(0.5,0.5);m.map.rotation=r==='computer'?Math.PI:0;}); // keep tile pictures upright for the viewer
  swapView(r==='computer'?Math.PI:0);
  loadInitial(); // fetch the starting state for the chosen side
 }
@@ -669,7 +755,7 @@ function pick(e){
   const ud=pieceHit.object.userData,name=ud.piece;
   const cap=targets.find(m=>m.to===ud.tile); // enemy standing on a glowing tile = capture it
   if(cap){doMove(cap);return;}
-  document.getElementById('t').textContent=name;
+  document.getElementById('t').textContent=dn(name);
   if(gameState&&gameState.turn===mySide()&&isMine(name)){
    selected=name;sfx.select();
    const mine=legalMoves.filter(m=>m.piece===name);
@@ -696,6 +782,7 @@ function loop(t){
  const dt=Math.min(0.05,(t-lastT)/1000||0.016);lastT=t;
  updateTweens(performance.now());updateParts(performance.now(),dt);
  Object.entries(pieceGroups).forEach(([name,grp],i)=>{const on=selected===name;grp.position.y=(on?0.2:0)+(grp.userData.hop||0)+(calm?0:Math.sin(t/800+i)*0.015);});
+ {const fr=frodoGroup();const rg=fr&&fr.children.find(o=>o.userData&&o.userData.isRing);if(rg)rg.position.y=1.42+Math.sin(t/400)*0.05;}
  if(busy)highlightMeshes.forEach(m=>m.scale.setScalar(1+Math.sin(t/150)*0.15)); // pulse chosen tile while waiting
  if(!calm)wisps.forEach(w=>{const tt=t/1500+w.ph;w.orb.position.set(w.bx+Math.cos(tt)*w.r,1.2+Math.sin(tt*1.3)*0.25,w.bz+Math.sin(tt)*w.r);});
  if(stopped)return;place();R.render(scene,cam);raf=requestAnimationFrame(loop);
