@@ -1,10 +1,12 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import treasureApi from './treasureDevApi'
 
 // Dev proxy: the browser calls /api/..., Vite forwards to API Gateway.
 // This removes the CORS errors (red requests in DevTools) while developing.
+// treasureApi() serves /api/treasure-game and /api/treasure-image locally (it runs before the proxy below).
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), treasureApi()],
   server: {
     proxy: {
       // Design-config server (plain HTTP, port 8000)

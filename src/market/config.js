@@ -43,6 +43,11 @@ export const GAMES = [
     about: 'Run through forests, hills and snowy peaks. Jump over rocks and logs, and reach a score of 500 to win a 10% coupon. Press Space or tap to jump.',
     reward: '10% off', icon: '/games/runner-icon.jpg', hero: '/games/runner-2.jpg', thumb: '/games/runner-2.jpg',
     shots: ['/games/runner-1.jpg', '/games/runner-2.jpg'] },
+  { id: 'treasure', name: 'Find the Treasure', tag: 'Puzzle', genre: 'Puzzle & hunt', tint: '#cfe8c4',
+    blurb: 'Follow the clues across a hidden picture and dig up the treasure before your moves run out.',
+    about: 'Dig the glowing square to get a clue, then follow each clue to the next square. Hot, warm and cold hints guide you. Find the treasure chest before you run out of moves to win a 10% coupon.',
+    reward: '10% off', icon: '/games/treasure-icon.jpg', hero: '/games/treasure-1.jpg', thumb: '/games/treasure-1.jpg',
+    shots: ['/games/treasure-1.jpg', '/games/treasure-2.jpg'] },
 ]
 
 // Contact details shown in the footer. The values below are PLACEHOLDERS: set the VITE_CONTACT_* / VITE_MAP_* vars

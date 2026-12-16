@@ -1,0 +1,64 @@
+/* Find the Treasure: all rules are scoped under .tg-main so they cannot touch the rest of Nexora. */
+.tg-main { position: fixed; inset: 0; font-family: 'Trebuchet MS', system-ui, sans-serif; color: #fff; overflow: hidden; }
+.tg-main.tg-play { background: #1d3b22 url('/treasure/bg.jpg') center / cover no-repeat; }
+.tg-main.tg-home { background: #2a9fc4 url('/treasure/home-bg.jpg') center bottom / cover no-repeat; }
+.fs-treasure .fs-back { top: 62px; } /* keep the NexOra link clear of the moves / clues pills */
+.tg-main .gm-coupon { z-index: 40; }
+:where(.tg-main) * { box-sizing: border-box; margin: 0; padding: 0; }
+:where(.tg-main) canvas { touch-action: none; }
+.tg-start { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 0 16px 4vh; gap: 12px; pointer-events: none; text-align: center; }
+.tg-start header { position: absolute; top: 0; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 1.2vh; padding: 0 12px; }
+.tg-sign { position: relative; margin-top: 4vh; padding: 0.15em 0.6em 0.2em; font-size: min(11vw, 10vh, 5.5rem); line-height: 0.95; text-transform: uppercase; color: #ffd23f; text-shadow: 0 5px 0 #7a3600, 0 8px 14px #0008; background: repeating-linear-gradient(#a8652b 0 22px, #8a4f1f 22px 25px); border: 5px solid #5a3008; border-radius: 18px; box-shadow: inset 0 3px 0 #ffffff55, 0 8px 0 #3d2005, 0 18px 30px #0007; transform-origin: 50% -4vh; animation: tg-swing 4s ease-in-out infinite; }
+.tg-sign::before, .tg-sign::after { content: ''; position: absolute; bottom: 100%; width: 9px; height: 6vh; left: 14%; background: repeating-linear-gradient(#d9dde2 0 8px, #59616b 8px 13px); border-radius: 4px; }
+.tg-sign::after { left: auto; right: 14%; }
+.tg-sign span { display: block; font-size: 0.45em; color: #fff; }
+.tg-ribbon { position: relative; background: linear-gradient(#e8453a, #a81712); border: 3px solid #ffd87a; border-radius: 8px; padding: 0.3em 1.4em; font-weight: 700; font-size: min(5.2vw, 4vh, 1.9rem); color: #ffe9a8; text-shadow: 0 3px 0 #6d0c08; box-shadow: 0 6px 0 #6d0c08, 0 12px 20px #0006; }
+.tg-start header p { font-weight: 700; font-size: min(4vw, 1.1rem); color: #0d3a63; background: #ffffffc0; border-radius: 999px; padding: 4px 16px; margin-top: 0.6vh; }
+.tg-start .tg-go { font-size: 1.8rem; padding: 14px 56px; animation: tg-pulse 1.6s ease-in-out infinite; }
+:where(.tg-main) button { font: inherit; cursor: pointer; pointer-events: auto; border: 0; }
+.tg-go { background: linear-gradient(#7be33c, #2f9d14); color: #fff; font-weight: 700; font-size: 1.5rem; padding: 14px 38px; border-radius: 14px; border: 3px solid #d8ff9a; box-shadow: 0 6px 0 #1c6408, 0 10px 24px #0007; text-shadow: 0 2px 2px #0006; }
+.tg-go:hover { filter: brightness(1.1); transform: translateY(-2px); }
+.tg-go:active { transform: translateY(4px); box-shadow: 0 2px 0 #1c6408; }
+.tg-go:disabled { opacity: 0.6; }
+.tg-error { color: #ffd0d0; }
+.tg-ghost { background: #0001; padding: 8px 14px; border-radius: 8px; color: #4a2b12; }
+.tg-hud { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 16px; pointer-events: none; }
+.tg-hud.tg-bottom { top: auto; bottom: 0; flex-direction: column; }
+.tg-pill, .tg-title, .tg-clue, .tg-toast { background: #3a1f0be6; border: 2px solid #e8b04a; border-radius: 999px; padding: 6px 14px; font-weight: 700; white-space: nowrap; }
+.tg-title { color: #ffd23f; overflow: hidden; text-overflow: ellipsis; }
+.tg-clue { white-space: normal; border-radius: 14px; text-align: center; max-width: 640px; }
+.tg-toast { animation: tg-pop 0.35s ease-out; }
+.tg-toast.tg-hot { background: #b8321a; }
+.tg-toast.tg-cold { background: #1e5aa8; }
+.tg-toast.tg-tip, .tg-toast.tg-win { background: #2f8a18; }
+.tg-overlay { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; grid-template-rows: minmax(0, 1fr); padding: 16px; background: #04131c99; perspective: 900px; }
+.tg-pop3d { width: min(380px, 100%); max-height: 100%; display: flex; transform-style: preserve-3d; animation: tg-flip 0.55s cubic-bezier(0.2, 1.4, 0.4, 1); }
+.tg-card { width: 100%; overflow: auto; margin-bottom: 14px; background: linear-gradient(160deg, #fffbe8, #f6dfa4 55%, #e9c478); color: #4a2b12; border: 5px solid #c27c28; border-radius: 22px; padding: 22px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; transition: transform 0.15s ease-out; box-shadow: inset 0 3px 0 #fff, inset 0 -4px 10px #a8641f55, 0 8px 0 #7a4512, 0 9px 0 4px #5a3008, 0 28px 40px #0009; }
+.tg-card img { max-width: 140px; max-height: 140px; filter: drop-shadow(0 10px 8px #0006); animation: tg-float 2.4s ease-in-out infinite; }
+.tg-card p { font-size: 1.15rem; }
+.tg-stars { font-size: 2.8rem; color: #e89400; }
+@keyframes tg-pop { from { transform: scale(0.6); opacity: 0; } }
+@keyframes tg-flip { from { transform: rotateX(55deg) translateY(60px) scale(0.75); opacity: 0; } }
+@keyframes tg-float { 50% { translate: 0 -7px; } }
+.tg-icon { width: 1.35em; height: 1.35em; vertical-align: -0.35em; margin-right: 4px; filter: drop-shadow(0 2px 2px #0007); }
+.tg-pill, .tg-title, .tg-clue, .tg-toast { box-shadow: inset 0 2px 0 #ffffff40, 0 4px 0 #2a1505, 0 8px 14px #0006; }
+.tg-hud.tg-bottom { padding-bottom: 18px; }
+@keyframes tg-swing { 0%, 100% { rotate: -1.2deg; } 50% { rotate: 1.2deg; } }
+@keyframes tg-pulse { 50% { scale: 1.06; } }
+.tg-start .tg-note { pointer-events: auto; max-width: 90vw; background: #fffbe8; color: #4a2b12; font-weight: 700; border: 3px solid #c27c28; border-radius: 14px; padding: 6px 16px; box-shadow: 0 5px 0 #7a4512; }
+.tg-start .tg-note.tg-bad { background: #ffe3dc; color: #7a1f10; border-color: #c2452a; }
+.tg-veil { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: #0a2a3acc; font-size: 1.3rem; font-weight: 700; text-shadow: 0 2px 6px #000a; }
+.tg-spin { width: 54px; height: 54px; border-radius: 50%; border: 6px solid #ffffff40; border-top-color: #ffd23f; animation: tg-turn 0.9s linear infinite; }
+@keyframes tg-turn { to { transform: rotate(360deg); } }
+
+/* start screen picture */
+.tg-main.tg-home { background: #1b9cc9; }
+.tg-splash { position: absolute; inset: 0; overflow: hidden; container-type: size; background: linear-gradient(#3f94e6 0, #9fd2f6 34%, #1fa6cf 44%, #3ccfcd 52%, #efd39a 58%, #d9b070 100%); }
+.tg-splash-box { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); aspect-ratio: 1802 / 873; height: max(100cqh, calc(100cqw * 873 / 1802)); }
+.tg-splash-box img { width: 100%; height: 100%; display: block; user-select: none; }
+.tg-splash-go { position: absolute; left: 37.2%; top: 83.4%; width: 25.7%; height: 11.8%; border-radius: 22px; background: transparent; transition: box-shadow 0.2s, background 0.2s; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: clamp(14px, 2.2cqw, 28px); text-shadow: 0 2px 4px #0008; }
+.tg-splash-go:hover:not(:disabled) { background: #ffffff1f; box-shadow: 0 0 0 3px #fff8, 0 0 34px #fff9; }
+.tg-splash-go:disabled { background: #0006; }
+.tg-splash-note { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); pointer-events: auto; }
+/* tall phones: show the middle of the picture (sign + chest + button) instead of cutting the title */
+@container (max-aspect-ratio: 1/1) { .tg-splash-box { height: auto; width: 165cqw; } }

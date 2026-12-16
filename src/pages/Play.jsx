@@ -5,7 +5,7 @@ import { readCoupons } from '../games/wallet'
 import Icon from '../components/Icon'
 import Model3D from '../offers/Model3D'
 
-const FULL = { 'mighty-ring': '/play/mighty-ring/battle', wheel: '/play/wheel/full', runner: '/play/runner/full' }
+const FULL = { 'mighty-ring': '/play/mighty-ring/battle', wheel: '/play/wheel/full', runner: '/play/runner/full', treasure: '/play/treasure/full' }
 
 // /play  -> two cards: Available Game Offers (product prizes set by shop owners) and Play Games (the normal games).
 import GameArt from '../market/GameArt'
@@ -23,7 +23,7 @@ export function PlayHub() {
           <GameArt kind="games" />
           <div className="gp-shade" />
           <span className="gp-tag">Featured</span>
-          <div className="gp-info"><h2>Play Games</h2><p>Mighty Ring, Wheel Picker and Forest Run. Just for fun, with a general coupon when you win.</p><span className="gp-cta">Play games <Icon name="arrow" size={16} /></span></div>
+          <div className="gp-info"><h2>Play Games</h2><p>Mighty Ring, Wheel Picker, Forest Run and Find the Treasure. Just for fun, with a general coupon when you win.</p><span className="gp-cta">Play games <Icon name="arrow" size={16} /></span></div>
         </Link>
         <Link to="/play/offers" className="gp-tile gp-side">
           <GameArt kind="offers" />
