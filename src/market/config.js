@@ -48,6 +48,11 @@ export const GAMES = [
     about: 'Dig the glowing square to get a clue, then follow each clue to the next square. Hot, warm and cold hints guide you. Find the treasure chest before you run out of moves to win a 10% coupon.',
     reward: '10% off', icon: '/games/treasure-icon.jpg', hero: '/games/treasure-1.jpg', thumb: '/games/treasure-1.jpg',
     shots: ['/games/treasure-1.jpg', '/games/treasure-2.jpg'] },
+  { id: 'underwater', name: 'Underwater Battle', tag: 'Arcade', genre: 'Arcade & shooter', tint: '#bfe3f5',
+    blurb: 'Pilot a submarine, sink the fish and beat the Octopus Boss. Fire a mortar with a hand gesture.',
+    about: 'Move your submarine with the arrow keys (or on-screen buttons). Torpedoes fire automatically; press Space or use a hand gesture on your webcam to launch the mortar. Destroy 5 fish and the Octopus Boss to win a 15% coupon.',
+    reward: '15% off', icon: '/games/underwater-icon.jpg', hero: '/games/underwater-1.jpg', thumb: '/games/underwater-1.jpg',
+    shots: ['/games/underwater-1.jpg', '/games/underwater-2.jpg'] },
 ]
 
 // Contact details shown in the footer. The values below are PLACEHOLDERS: set the VITE_CONTACT_* / VITE_MAP_* vars

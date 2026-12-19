@@ -20,10 +20,11 @@ export function detectGame(...parts) {
   if (/\b(wheel|spin|spinner|spinning)\b/.test(t)) return 'wheel'
   if (/\b(run|runner|running|forest|jump|endless)\b/.test(t)) return 'runner'
   if (/\b(treasure|chest|clue|clues|hunt|dig|pirate)\b/.test(t)) return 'treasure'
+  if (/\b(underwater|submarine|octopus)\b/.test(t)) return 'underwater'
   return null
 }
-export const GAME_NAMES = { 'mighty-ring': 'Mighty Ring', wheel: 'Wheel Picker', runner: 'Forest Run', treasure: 'Find the Treasure' }
-export const FULL_PATH = { 'mighty-ring': '/play/mighty-ring/battle', wheel: '/play/wheel/full', runner: '/play/runner/full', treasure: '/play/treasure/full' }
+export const GAME_NAMES = { 'mighty-ring': 'Mighty Ring', wheel: 'Wheel Picker', runner: 'Forest Run', treasure: 'Find the Treasure', underwater: 'Underwater Battle' }
+export const FULL_PATH = { 'mighty-ring': '/play/mighty-ring/battle', wheel: '/play/wheel/full', runner: '/play/runner/full', treasure: '/play/treasure/full', underwater: '/play/underwater/full' }
 
 // All text values of an object (ignores product/shop fields so a product called "Running shoes" is not read as a game).
 function gameText(o, depth = 0, out = []) {
