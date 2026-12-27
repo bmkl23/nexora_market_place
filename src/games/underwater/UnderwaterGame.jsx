@@ -7,11 +7,12 @@ import { Arrow, Blast, Hand, Tip } from './Icons'
 import { useGestureSocket } from './useGestureSocket'
 import { useLocalGesture } from './useLocalGesture'
 
-// Gestures: by default the hand is tracked inside the browser (no server, works on https).
-// Set VITE_GESTURE_WS_URL (e.g. wss://host/ws/gesture) to use the mentor's gesture server instead.
-const WS_URL = import.meta.env.VITE_GESTURE_WS_URL || ''
-const useGesture = WS_URL ? (opts) => useGestureSocket({ url: WS_URL, ...opts }) : useLocalGesture
-const INSECURE = !!WS_URL && typeof window !== 'undefined' && window.location.protocol === 'https:' && WS_URL.startsWith('ws://')
+// Gestures use the mentor's gesture server. Override with VITE_GESTURE_WS_URL in .env / Vercel.
+// Set VITE_GESTURE_MODE=local to track the hand inside the browser instead (no server needed).
+const WS_URL = import.meta.env.VITE_GESTURE_WS_URL || 'wss://15.135.69.16/ws/gesture'
+const LOCAL = import.meta.env.VITE_GESTURE_MODE === 'local'
+const useGesture = LOCAL ? useLocalGesture : (opts) => useGestureSocket({ url: WS_URL, ...opts })
+const INSECURE = !LOCAL && typeof window !== 'undefined' && window.location.protocol === 'https:' && WS_URL.startsWith('ws://')
 
 const KEY_MAP = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }
 
@@ -20,6 +21,7 @@ export default function UnderwaterGame() {
   const gameRef = useRef(null)
   const startedRef = useRef(false)
   const [started, setStarted] = useState(false)
+  const [mode, setMode] = useState('') // 'keys' | 'gesture'
   const [over, setOver] = useState('') // '' | result text
   const [coupon, setCoupon] = useState(null)
   const winCoupon = useWinCoupon('underwater', 15)
@@ -34,6 +36,8 @@ export default function UnderwaterGame() {
     useGesture({ onResult: handleResult })
 
   useEffect(() => { startedRef.current = started }, [started])
+  const begin = (m) => { setMode(m); setStarted(true); setEnabled(m === 'gesture' && !INSECURE) }
+  const switchTo = (m) => { setMode(m); setEnabled(m === 'gesture' && !INSECURE) }
 
   // game loop + keyboard
   useEffect(() => {
@@ -104,12 +108,20 @@ export default function UnderwaterGame() {
           <div className="uw-overlay">
             <h1>Underwater Battle</h1>
             <p>Sink 5 fish, then beat the Octopus Boss.<br />Your torpedoes fire on their own. Dodge and use the mortar!</p>
-            <ul>
-              <li><b>Move</b> arrow keys (or the buttons on phone)</li>
-              <li><b>Mortar</b> SPACE, the Mortar button, or the hand gesture (5 s reload)</li>
-              <li><b>Win</b> destroy every enemy for a 15% coupon</li>
-            </ul>
-            <button type="button" className="uw-go" onClick={() => setStarted(true)}>Dive in</button>
+            <p className="uw-choose">How do you want to fire the mortar?</p>
+            <div className="uw-modes">
+              <button type="button" className="uw-mode" onClick={() => begin('keys')}>
+                <span><Arrow dir="up" size={26} /></span>
+                <b>Keyboard / buttons</b>
+                <small>Arrow keys to move, SPACE or the Mortar button to fire. Phones get on-screen buttons.</small>
+              </button>
+              <button type="button" className="uw-mode" onClick={() => begin('gesture')} disabled={INSECURE} title={INSECURE ? 'Needs a secure gesture server' : undefined}>
+                <span><Hand size={26} /></span>
+                <b>Hand gestures + buttons</b>
+                <small>Raise your hand: UP, SIDEWAYS, UP to fire. Needs a webcam. SPACE still works too.</small>
+              </button>
+            </div>
+            <small className="uw-note"><b>Win</b> destroy every enemy for a 15% coupon. Mortar reloads in 5 s.</small>
           </div>
         )}
         {started && over && (
@@ -133,9 +145,10 @@ export default function UnderwaterGame() {
         </div>
       )}
 
+      {started && mode === 'gesture' && (
       <div className="uw-bar">
-        <button type="button" className="uw-toggle" disabled={INSECURE} onClick={() => setEnabled((v) => !v)} style={{ background: enabled ? '#ff5555' : '#41f087' }}>
-          <Hand /> {enabled ? 'Stop gestures' : 'Start gestures'}
+        <button type="button" className="uw-toggle" onClick={() => switchTo('keys')} style={{ background: '#ff7a7a' }}>
+          <Hand /> Stop gestures
         </button>
         {enabled && <span style={{ color: statusColor }}>● {status}</span>}
         {enabled && status === 'live' && (
@@ -151,6 +164,10 @@ export default function UnderwaterGame() {
         )}
         {INSECURE && <span className="uw-warn">This gesture server needs wss:// on the live site.</span>}
       </div>
+      )}
+      {started && mode === 'keys' && !INSECURE && (
+        <div className="uw-bar"><button type="button" className="uw-toggle" onClick={() => switchTo('gesture')} style={{ background: '#41f087' }}><Hand /> Switch to hand gestures</button></div>
+      )}
 
       <CouponToast coupon={coupon} onClose={() => setCoupon(null)} />
     </main>

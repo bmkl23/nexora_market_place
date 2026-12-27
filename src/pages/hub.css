@@ -113,12 +113,12 @@
 .hb-hero::before { z-index: 0; }
 .hb-hero-text, .hb-hero-art { position: relative; z-index: 1; }
 
-/* very light purple page */
-.mkt:has(.hb) { background: #f5f1ff; }
+/* plain white page */
+.mkt:has(.hb) { background: #fff; }
 .mkt:has(.hb) .ambient { display: none; }
 
 /* soft white pills for headings */
-.hb-crumb, .hb .hb-link, .hb-head > div:first-child { background: #fff; border: 1px solid #e6dffa; }
+.hb-crumb, .hb .hb-link, .hb-head > div:first-child { background: #f6f4fb; border: 1px solid #ece8f6; }
 .hb-crumb { display: inline-flex; border-radius: 99px; padding: .45rem 1rem; }
 .hb-head > div:first-child { border-radius: 18px; padding: .9rem 1.3rem; }
 .hb .hb-link { border-radius: 99px; padding: .5rem 1rem; }
