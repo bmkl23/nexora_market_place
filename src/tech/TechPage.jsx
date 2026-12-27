@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { techApi, ownerStatus } from './techApi'
-import { t, Ico, Field, PasswordField, Alert, AuthShell, TECH_SIDE } from './techUi'
+import TechWelcome from './TechWelcome'
+import { t, Ico, Field, PasswordField, Alert, AuthShell, TECH_SIDE, SectionTitle } from './techUi'
 
 function Gate({ icon, tone = '', title, children }) {
   return (
@@ -24,7 +25,6 @@ const flag = { get: (c) => { try { return !!localStorage.getItem(pendingKey(c)) 
 //   admin         -> /tech/admin (approve or deactivate tech users and products)
 export function TechGuard() {
   const { auth } = useAuth()
-  const loc = useLocation()
   const [state, setState] = useState(null) // owner only: 'enabled' | 'none' | 'pending' | 'error'
   const [err, setErr] = useState('')
 
@@ -36,18 +36,7 @@ export function TechGuard() {
   }, [auth])
   useEffect(() => { check() }, [check])
 
-  if (!auth) {
-    return (
-      <Gate icon="lock" title="Tech Marketplace is for members">
-        <p className={t('copy')}>Software and technical solutions are listed here. Log in to continue, or register as a tech user to browse and place bids. Shop owners can apply to sell after logging in with their seller account. An admin reviews every new member.</p>
-        <div className={t('gate-actions')}>
-          <Link className={t('btn dark')} to="/tech/login" state={{ from: loc.pathname }}>Log in</Link>
-          <Link className={t('btn')} to="/tech/register">Register as a tech user</Link>
-          <Link className={t('btn ghost')} to="/register">Open a seller account</Link>
-        </div>
-      </Gate>
-    )
-  }
+  if (!auth) return <TechWelcome />
   if (auth.role === 'user') return <Outlet />
   if (auth.role === 'admin') return <Navigate to="/tech/admin" replace />
   if (auth.role !== 'owner') return <Gate icon="lock" title="No access"><p className={t('copy')}>This account type cannot use the Tech Marketplace.</p></Gate>
@@ -73,25 +62,21 @@ export function OnlyRole({ role, children }) {
 }
 
 const EMPTY = { profession: '', nic: '', description: '', linkedin: '', github: '', facebook: '' }
-function ProfileFields({ f, set }) {
+function ProfileFields({ f, set, from = '02' }) {
   return (
     <>
-      <fieldset className={t('fieldset')}>
-        <legend>About you</legend>
-        <div className={t('row2')}>
-          <Field id="pf" label="Profession" placeholder="e.g. Software Engineer" value={f.profession} onChange={set('profession')} required />
-          <Field id="nic" label="NIC number" value={f.nic} onChange={set('nic')} required />
-        </div>
-        <Field id="pd" label="About you and what you build"><textarea id="pd" rows={3} value={f.description} onChange={set('description')} required /></Field>
-      </fieldset>
-      <fieldset className={t('fieldset')}>
-        <legend>Links (optional)</legend>
-        <Field id="li" label="LinkedIn" type="url" placeholder="https://" value={f.linkedin} onChange={set('linkedin')} />
-        <div className={t('row2')}>
-          <Field id="gh" label="GitHub" type="url" placeholder="https://" value={f.github} onChange={set('github')} />
-          <Field id="fb" label="Facebook" type="url" placeholder="https://" value={f.facebook} onChange={set('facebook')} />
-        </div>
-      </fieldset>
+      <SectionTitle n={from}>A little about you</SectionTitle>
+      <div className={t('row2')}>
+        <Field id="pf" label="Profession" placeholder="e.g. Software Engineer" value={f.profession} onChange={set('profession')} required />
+        <Field id="nic" label="NIC number" placeholder="Your NIC number" value={f.nic} onChange={set('nic')} required />
+      </div>
+      <Field id="pd" label="About you and what you build"><textarea id="pd" rows={3} placeholder="Tell us a little about yourself and your work…" value={f.description} onChange={set('description')} required /></Field>
+      <SectionTitle n={String(Number(from) + 1).padStart(2, '0')}>Links (optional)</SectionTitle>
+      <Field id="li" label="LinkedIn" type="url" placeholder="https://" value={f.linkedin} onChange={set('linkedin')} />
+      <div className={t('row2')}>
+        <Field id="gh" label="GitHub" type="url" placeholder="https://" value={f.github} onChange={set('github')} />
+        <Field id="fb" label="Facebook" type="url" placeholder="https://" value={f.facebook} onChange={set('facebook')} />
+      </div>
     </>
   )
 }
@@ -108,13 +93,16 @@ function OwnerForm({ onSent }) {
     finally { setBusy(false) }
   }
   return (
-    <AuthShell variant="register" side={TECH_SIDE('Sell on the Tech Marketplace', 'Reach buyers looking for software and technical solutions.')}>
-      <h1>Become a tech owner</h1>
-      <p className={t('sub')}>An admin reviews every tech owner. Your name, phone number and password come from your seller account.</p>
+    <AuthShell variant="register" caption="Sell on Tech" side={TECH_SIDE('Big ideas. Better connections.', 'Reach buyers who are looking for software and technical solutions like yours.')}>
+      <span className={t('tile')}><Ico name="userplus" size={24} /></span>
+      <span className={t('kicker dark')}>Let's make it official</span>
+      <h1>Become a tech owner.</h1>
+      <p className={t('sub')}>Your name, phone number and password come from your seller account.</p>
+      <div className={t('note')}><Ico name="shield" size={18} />An admin reviews every tech owner before they can list products.</div>
       <form className={t('form')} onSubmit={submit} style={{ gap: '1rem' }}>
-        <ProfileFields f={f} set={set} />
+        <ProfileFields f={f} set={set} from="01" />
         <Alert>{err}</Alert>
-        <button className={t('btn dark lg block')} disabled={busy}>{busy ? 'Sending…' : 'Send request'}</button>
+        <button className={t('btn accent lg block spread')} disabled={busy}><span>{busy ? 'Sending…' : 'Send request'}</span><Ico name="arrow" size={18} /></button>
       </form>
     </AuthShell>
   )
@@ -149,21 +137,22 @@ export function TechRegister() {
     )
   }
   return (
-    <AuthShell variant="register" side={TECH_SIDE('Join the Tech Marketplace', 'Create your free tech user account to browse software, try demos and place bids.')}>
-      <h1>Register as a tech user</h1>
-      <p className={t('sub')}>An admin approves every new member before they can log in.</p>
+    <AuthShell variant="register" caption="A little introduction" side={TECH_SIDE('Big ideas. Better connections.', 'Join a space for people who build, discover, and bring good tech to life.')}>
+      <span className={t('tile')}><Ico name="userplus" size={24} /></span>
+      <span className={t('kicker dark')}>Let's make it official</span>
+      <h1>Your next chapter starts here.</h1>
+      <p className={t('sub')}>Create your free tech user account.</p>
+      <div className={t('note')}><Ico name="shield" size={18} />An admin reviews every new member before they can log in.</div>
       <form className={t('form')} onSubmit={submit} style={{ gap: '1rem' }}>
-        <fieldset className={t('fieldset')}>
-          <legend>Account</legend>
-          <Field id="tc" label="Phone number" inputMode="tel" autoComplete="username" value={f.contact} onChange={set('contact')} required />
-          <div className={t('row2')}>
-            <PasswordField id="tp" label="Password" minLength={8} autoComplete="new-password" value={f.password} onChange={set('password')} required />
-            <PasswordField id="tq" label="Confirm password" autoComplete="new-password" value={f.confirm} onChange={set('confirm')} required />
-          </div>
-        </fieldset>
-        <ProfileFields f={f} set={set} />
+        <SectionTitle n="01">Your account</SectionTitle>
+        <Field id="tc" label="Phone number" inputMode="tel" autoComplete="username" placeholder="Enter your phone number" value={f.contact} onChange={set('contact')} required />
+        <div className={t('row2')}>
+          <PasswordField id="tp" label="Password" minLength={8} autoComplete="new-password" placeholder="Min. 8 characters" value={f.password} onChange={set('password')} required />
+          <PasswordField id="tq" label="Confirm password" autoComplete="new-password" placeholder="Repeat it" value={f.confirm} onChange={set('confirm')} required />
+        </div>
+        <ProfileFields f={f} set={set} from="02" />
         <Alert>{err}</Alert>
-        <button className={t('btn dark lg block')} disabled={busy}>{busy ? 'Sending…' : 'Create account'}</button>
+        <button className={t('btn accent lg block spread')} disabled={busy}><span>{busy ? 'Sending…' : 'Create account'}</span><Ico name="arrow" size={18} /></button>
       </form>
       <p className={t('alt')}>Already have an account? <Link to="/tech/login" state={{ from: '/tech' }}>Log in</Link></p>
     </AuthShell>

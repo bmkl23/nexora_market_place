@@ -2,8 +2,7 @@ import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { techApi } from './techApi'
-import { AuthArt } from './art'
-import { t, Ico, iconFor, useLoad, LoadState, ProductBrowser } from './techUi'
+import { t, Ico, iconFor, useLoad, LoadState, ProductBrowser, HeroCard } from './techUi'
 
 export default function TechHome() {
   const { auth } = useAuth()
@@ -33,7 +32,7 @@ export default function TechHome() {
             </div>
           </div>
           <div className={t('visual')} aria-hidden="true">
-            <AuthArt hero variant="hero" />
+            <HeroCard note="Find your next solution." small="Approved owners · Live demos" />
           </div>
         </div>
       </section>

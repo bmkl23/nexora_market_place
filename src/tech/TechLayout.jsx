@@ -10,6 +10,7 @@ import './tech.css'
 import './tm.css'
 import './tm-extra.css'
 import './tm-ui.css'
+import './tm-atelier.css'
 
 // Own header and footer for the Tech Marketplace; the gate/register/admin screens render inside <TechBoundary><Outlet /></TechBoundary>.
 export default function TechLayout() {

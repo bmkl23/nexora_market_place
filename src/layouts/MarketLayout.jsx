@@ -23,11 +23,13 @@ function PhotoBg() {
 }
 
 export default function MarketLayout() {
-  const game = useLocation().pathname.startsWith('/play')
+  const path = useLocation().pathname
+  const hub = path === '/play' || path === '/play/games'
+  const game = path.startsWith('/play') && !hub
   return (
     <ThemeProvider config={MARKET_CONFIG}>
       <div className="page mkt">
-        {game ? <GameBg /> : <PhotoBg />}
+        {hub ? null : game ? <GameBg /> : <PhotoBg />}
         <div className="ambient" aria-hidden="true"><i /><i /></div>
         <ScrollTop />
         <MarketHeader />

@@ -7,7 +7,7 @@ import { t, Ico, Pic, useLoad, avatarStyle, initials } from './techUi'
 //   mode 'user'  : buyer. Shows top bids, the bid form and where the buyer stands.
 //   mode 'owner' : the owner's own product. Shows every bid received.
 //   mode 'admin' : read-only view for the admin. `extra` (owner card, buttons) is shown on top.
-export default function ProductModal({ p, mode = 'user', onClose, onChanged, extra }) {
+export default function ProductModal({ p, mode = 'user', onClose, onChanged, extra, who }) {
   useEffect(() => {
     const key = (e) => e.key === 'Escape' && onClose()
     document.addEventListener('keydown', key)
@@ -48,7 +48,7 @@ export default function ProductModal({ p, mode = 'user', onClose, onChanged, ext
             <h3 className={t('mh')}>Bids received ({sorted.length})</h3>
             {!sorted.length ? <p className={t('copy')}>No bids yet.</p> : (
               <ul className={t('bidlist')}>
-                {sorted.map((b, i) => <li key={i}><span>#{i + 1}{i === 0 ? ' · highest' : ''} · bidder …{(b.by || '------').slice(-6)}</span><b>{num(b.amount)}</b></li>)}
+                {sorted.map((b, i) => <li key={i}><span>#{i + 1}{i === 0 ? ' · highest' : ''} · bidder {(who && who(b.by)) || `…${(b.by || '------').slice(-6)}`}</span><b>{num(b.amount)}</b></li>)}
               </ul>
             )}
           </>)}

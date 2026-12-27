@@ -38,3 +38,10 @@
 
 .uw-bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; font-family: monospace; font-size: .85rem; }
 .uw-bar .uw-video { width: 96px; height: 72px; }
+.uw-toggle { display: inline-flex; align-items: center; gap: 8px; }
+.uw-dpad button { display: flex; align-items: center; justify-content: center; padding: 0; }
+
+/* gesture overlays sit on top of the game so the page never jumps */
+.uw-stage .uw-video { position: absolute; right: 10px; bottom: 34px; width: 112px; height: 84px; border-radius: 8px; pointer-events: none; opacity: .92; }
+.uw-hint { position: absolute; left: 50%; top: 14%; transform: translateX(-50%); max-width: 90%; text-align: center; background: rgba(2,18,40,.85); border: 1px solid #ffa537; color: #ffcf7a; padding: 4px 12px; border-radius: 10px; font: 600 .8rem monospace; pointer-events: none; }
+.uw-bar { min-height: 46px; flex-wrap: nowrap; white-space: nowrap; overflow-x: auto; max-width: 100%; }

@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ProductArt, AuthArt } from './art'
+import { ProductArt } from './art'
+import PLINTH from './assets/tech-plinth.jpg'
+import DESK from './assets/tech-desk.jpg'
 import { Link } from 'react-router-dom'
 import { num, fdate } from './techApi'
 import ProductModal from './ProductModal'
@@ -25,6 +27,13 @@ const PATHS = {
   phone: <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" />,
   gavel: <><path d="m14 4 6 6M10 8l6 6M3 21l7-7M8 3l7 7-3 3-7-7 3-3Z" /></>,
   link: <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />,
+  eye: <><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></>,
+  eyeoff: <><path d="M3 3l18 18" /><path d="M10.6 5.1A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7c1.6 0 3-.4 4.3-1" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /></>,
+  arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
+  arrowup: <path d="M7 17 17 7M8 7h9v9" />,
+  back: <path d="M19 12H5M11 6l-6 6 6 6" />,
+  sparkle: <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8ZM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8Z" />,
+  userplus: <><circle cx="10" cy="8" r="4" /><path d="M2.5 20c.7-3.6 3.6-5.5 7.5-5.5M19 8v6M16 11h6" /></>,
   star: <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z" />,
 }
 export const Ico = ({ name, size = 22 }) => (
@@ -142,36 +151,74 @@ export function PasswordField({ id, label, ...p }) {
   return (
     <div className={t('fld')}>
       <label htmlFor={id}>{label}</label>
-      <div className={t('pw')}><input id={id} type={show ? 'text' : 'password'} {...p} /><button type="button" onClick={() => setShow((x) => !x)} aria-label={show ? 'Hide password' : 'Show password'}>{show ? 'Hide' : 'Show'}</button></div>
+      <div className={t('pw')}><input id={id} type={show ? 'text' : 'password'} {...p} /><button type="button" onClick={() => setShow((x) => !x)} aria-label={show ? 'Hide password' : 'Show password'}><Ico name={show ? 'eyeoff' : 'eye'} size={18} /></button></div>
     </div>
   )
 }
 export const Alert = ({ kind = '', children }) => children ? <div className={t(`alert ${kind}`)} role={kind === 'good' || kind === 'info' ? 'status' : 'alert'}>{children}</div> : null
 
-// Card for login / register / access screens. `side` is the soft panel with the selling points.
-export function AuthShell({ side, children, narrow, variant = 'login' }) {
+// Photos used on the welcome, login and register screens.
+export const PHOTOS = { plinth: PLINTH, desk: DESK }
+
+// Framed photo with the small "Built for what's next." strip.
+export function Photo({ src, label = "Built for what's next." }) {
+  return (
+    <figure className={t('photo')}>
+      <img src={src} alt="" loading="eager" />
+      <figcaption><Ico name="code" size={16} /><span>{label}</span></figcaption>
+    </figure>
+  )
+}
+
+// Numbered form section title: "01  YOUR ACCOUNT ————"
+export const SectionTitle = ({ n, children }) => <div className={t('sec-title')}><b>{n}</b><span>{children}</span><i /></div>
+
+export const PERKS = [
+  ['shield', 'A community, not a crowd.', 'Every new member is reviewed by a NexOra admin.'],
+  ['soft', 'Try it before you bid.', "Explore live demos with the owner's test login."],
+  ['gavel', 'Good tech. Your next move.', 'Place a bid and follow its progress under My Bids.'],
+]
+export const Perk = ({ icon, title, children }) => <li><span className={t('pi')}><Ico name={icon} size={18} /></span><div><b>{title}</b>{children}</div></li>
+
+// Split card for login / register: lilac story panel on the left, the form on the right.
+// `side` = { title, text } from TECH_SIDE. Without `side` (or with `narrow`) it is a single centred card.
+export function AuthShell({ side, children, narrow, variant = 'login', caption }) {
+  const single = narrow || !side
   return (
     <div className={t('auth')}>
-      <div className={t(`auth-box${narrow || !side ? ' narrow' : ''}`)}>
-        {side && !narrow && <aside className={t('auth-side')}><AuthArt variant={variant} /><div className={t('auth-side-in')}>{side}</div></aside>}
+      <div className={t('auth-top')}>
+        <Link className={t('back')} to="/tech"><Ico name="back" size={16} />Back to Tech Marketplace</Link>
+        {caption && <span>{caption}</span>}
+      </div>
+      <div className={t(`auth-box${single ? ' narrow' : ''}`)}>
+        {!single && (
+          <aside className={t('auth-side')}>
+            <span className={t('kicker')}>The next chapter starts here</span>
+            <h2>{side.title}</h2>
+            <p>{side.text}</p>
+            <Photo src={variant === 'login' ? DESK : PLINTH} />
+            <ul className={t('perks')}>{PERKS.map(([i, h, d]) => <Perk key={h} icon={i} title={h}>{d}</Perk>)}</ul>
+            <p className={t('side-foot')}><span />A little inspiration. A lot of possibility.</p>
+          </aside>
+        )}
         <div className={t('auth-main')}>{children}</div>
       </div>
     </div>
   )
 }
-export const Perk = ({ icon, title, children }) => <li><span className={t('pi')}><Ico name={icon} size={18} /></span><div><b>{title}</b>{children}</div></li>
-export const TECH_SIDE = (title, text) => (
-  <>
-    <div><span className={t('eyebrow')}>NexOra Tech</span></div>
-    <h2>{title}</h2>
-    <p>{text}</p>
-    <ul className={t('perks')}>
-      <Perk icon="shield" title="Approved members only">Every member is reviewed by a NexOra admin.</Perk>
-      <Perk icon="soft" title="Try before you bid">Open live demos with the owner's test login.</Perk>
-      <Perk icon="gavel" title="Simple bidding">Place a bid and follow it under My bids.</Perk>
-    </ul>
-  </>
-)
+export const TECH_SIDE = (title, text) => ({ title, text })
+
+// Big rounded card with a photo, used on the welcome page and the member home.
+export function HeroCard({ src = PLINTH, tag = 'NexOra Tech', note = 'Good company. By design.', small = 'A little more peace of mind', foot = 'Software · Solutions · Possibilities' }) {
+  return (
+    <figure className={t('hcard')}>
+      <div className={t('hcard-top')}><span><Ico name="code" size={15} />{tag}</span></div>
+      <img src={src} alt="" loading="eager" />
+      <div className={t('hcard-note')}><span className={t('hn-ic')}><Ico name="shield" size={20} /></span><div><small>{small}</small><b>{note}</b></div></div>
+      <div className={t('hcard-foot')}>{foot}</div>
+    </figure>
+  )
+}
 
 // Numbers count up when they appear or change.
 export function CountUp({ to }) {

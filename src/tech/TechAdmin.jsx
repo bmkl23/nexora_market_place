@@ -184,7 +184,7 @@ export default function TechAdmin() {
             )}
         </>)}
       </div>
-      {view && (() => { const p = allProducts.find((x) => x.id === view.id) || view, o = byRef.get(p.ownerId); return <ProductModal p={p} mode="admin" onClose={() => setView(null)} extra={o && <div className={t('owner-line')}><span className={t('oav')} style={avatarStyle(o.name || o.contact)}>{initials(o.name || o.contact)}</span><div><b>{o.name || o.contact}</b>{o.name && o.contact ? <span> · {o.contact}</span> : null}{o.profession ? <span> · {o.profession}</span> : null}</div></div>} /> })()}
+      {view && (() => { const p = allProducts.find((x) => x.id === view.id) || view, o = byRef.get(p.ownerId); return <ProductModal p={p} mode="admin" onClose={() => setView(null)} who={(id) => { const b = byRef.get(id); return b ? (b.name || b.contact) : '' }} extra={o && <div className={t('owner-line')}><span className={t('oav')} style={avatarStyle(o.name || o.contact)}>{initials(o.name || o.contact)}</span><div><b>{o.name || o.contact}</b>{o.name && o.contact ? <span> · {o.contact}</span> : null}{o.profession ? <span> · {o.profession}</span> : null}</div></div>} /> })()}
       {toast && <div className={t(`toast${toast.bad ? ' bad' : ''}`)} role="status">{toast.msg}</div>}
     </div>
   )

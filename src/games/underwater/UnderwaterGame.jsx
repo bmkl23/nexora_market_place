@@ -3,11 +3,15 @@ import './underwater.css'
 import { useWinCoupon } from '../../offers/useWinCoupon'
 import { CouponToast } from '../GameUi'
 import { Game, WIDTH, HEIGHT } from './engine'
+import { Arrow, Blast, Hand, Tip } from './Icons'
 import { useGestureSocket } from './useGestureSocket'
+import { useLocalGesture } from './useLocalGesture'
 
-// Gesture server (mentor's). Override with VITE_GESTURE_WS_URL in .env. Browsers block ws:// on an https page, so on the live site it needs wss://.
-const WS_URL = import.meta.env.VITE_GESTURE_WS_URL || 'ws://15.135.69.16:8000/ws/gesture'
-const INSECURE = typeof window !== 'undefined' && window.location.protocol === 'https:' && WS_URL.startsWith('ws://')
+// Gestures: by default the hand is tracked inside the browser (no server, works on https).
+// Set VITE_GESTURE_WS_URL (e.g. wss://host/ws/gesture) to use the mentor's gesture server instead.
+const WS_URL = import.meta.env.VITE_GESTURE_WS_URL || ''
+const useGesture = WS_URL ? (opts) => useGestureSocket({ url: WS_URL, ...opts }) : useLocalGesture
+const INSECURE = !!WS_URL && typeof window !== 'undefined' && window.location.protocol === 'https:' && WS_URL.startsWith('ws://')
 
 const KEY_MAP = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }
 
@@ -26,8 +30,8 @@ export default function UnderwaterGame() {
   const handleResult = useCallback(({ shoot }) => {
     if (shoot && gameRef.current) gameRef.current.mortarRequested = 'gesture'
   }, [])
-  const { videoRef, enabled, setEnabled, status, error, gestures, command, batches } =
-    useGestureSocket({ url: WS_URL, onResult: handleResult })
+  const { videoRef, enabled, setEnabled, status, error, gestures, command, pose, hint } =
+    useGesture({ onResult: handleResult })
 
   useEffect(() => { startedRef.current = started }, [started])
 
@@ -91,6 +95,10 @@ export default function UnderwaterGame() {
     <main className="uw-main">
       <div className="uw-stage">
         <canvas ref={canvasRef} width={WIDTH} height={HEIGHT} className="uw-canvas" />
+        <video ref={videoRef} muted playsInline className="uw-video" style={{ display: enabled ? 'block' : 'none' }} />
+        {enabled && (error || hint) && (
+          <div className="uw-hint" style={error ? { color: '#ff8a8a' } : undefined}><Tip /> {error || hint}</div>
+        )}
 
         {!started && (
           <div className="uw-overlay">
@@ -98,7 +106,7 @@ export default function UnderwaterGame() {
             <p>Sink 5 fish, then beat the Octopus Boss.<br />Your torpedoes fire on their own. Dodge and use the mortar!</p>
             <ul>
               <li><b>Move</b> arrow keys (or the buttons on phone)</li>
-              <li><b>Mortar</b> SPACE, the 💥 button, or the hand gesture (5 s reload)</li>
+              <li><b>Mortar</b> SPACE, the Mortar button, or the hand gesture (5 s reload)</li>
               <li><b>Win</b> destroy every enemy for a 15% coupon</li>
             </ul>
             <button type="button" className="uw-go" onClick={() => setStarted(true)}>Dive in</button>
@@ -116,24 +124,32 @@ export default function UnderwaterGame() {
       {started && (
         <div className="uw-pad">
           <div className="uw-dpad">
-            <button type="button" className="u" {...hold('up')}>▲</button>
-            <button type="button" className="l" {...hold('left')}>◀</button>
-            <button type="button" className="r" {...hold('right')}>▶</button>
-            <button type="button" className="d" {...hold('down')}>▼</button>
+            <button type="button" className="u" {...hold('up')}><Arrow dir="up" /></button>
+            <button type="button" className="l" {...hold('left')}><Arrow dir="left" /></button>
+            <button type="button" className="r" {...hold('right')}><Arrow dir="right" /></button>
+            <button type="button" className="d" {...hold('down')}><Arrow dir="down" /></button>
           </div>
-          <button type="button" className="uw-fire" onPointerDown={(e) => { e.preventDefault(); if (gameRef.current) gameRef.current.mortarRequested = true }}>💥<small>Mortar</small></button>
+          <button type="button" className="uw-fire" onPointerDown={(e) => { e.preventDefault(); if (gameRef.current) gameRef.current.mortarRequested = true }}><Blast /><small>Mortar</small></button>
         </div>
       )}
 
       <div className="uw-bar">
         <button type="button" className="uw-toggle" disabled={INSECURE} onClick={() => setEnabled((v) => !v)} style={{ background: enabled ? '#ff5555' : '#41f087' }}>
-          {enabled ? '✋ Stop gestures' : '✋ Start gestures'}
+          <Hand /> {enabled ? 'Stop gestures' : 'Start gestures'}
         </button>
         {enabled && <span style={{ color: statusColor }}>● {status}</span>}
-        {enabled && status === 'live' && <span style={{ color: command === 'SHOOT' ? '#41f087' : undefined, fontWeight: 700 }}>{gestures.length ? gestures.join(' → ') : '-'} · {command}</span>}
-        {error && <span style={{ color: '#ff5555' }}>{error}</span>}
-        {INSECURE && <span className="uw-warn">Gestures need a wss:// server on the live site.</span>}
-        <video ref={videoRef} muted playsInline className="uw-video" style={{ display: enabled ? 'block' : 'none' }} />
+        {enabled && status === 'live' && (
+          <>
+            <span>hand: <b>{pose || '-'}</b></span>
+            <span style={{ letterSpacing: 1 }}>
+              {['UP', 'SIDEWAYS', 'UP'].map((p, i) => (
+                <b key={i} style={{ color: gestures.length > i && gestures[i] === p ? '#41f087' : '#6b8fa8', marginRight: 6 }}>{i + 1}.{p}{i < 2 ? ' >' : ''}</b>
+              ))}
+            </span>
+            {command === 'SHOOT' && <b style={{ color: '#41f087' }}>FIRE!</b>}
+          </>
+        )}
+        {INSECURE && <span className="uw-warn">This gesture server needs wss:// on the live site.</span>}
       </div>
 
       <CouponToast coupon={coupon} onClose={() => setCoupon(null)} />

@@ -16,6 +16,8 @@ const safeUrl = (u) => (/^https?:\/\//i.test(String(u || '').trim()) ? String(u)
 const oid = (x) => (x && typeof x === 'object' ? x.$oid || '' : x || '')
 // status can be true/false or a word. Anything that is not clearly "off" counts as active.
 const productActive = (st) => st === false ? false : typeof st === 'string' ? !/^(inactive|pending|rejected|hidden|deactivated|false)$/i.test(st.trim()) : true
+// A Mongo ObjectId starts with the creation time (seconds, hex).
+const idDate = (id) => (/^[0-9a-f]{24}$/i.test(String(id || '')) ? new Date(parseInt(String(id).slice(0, 8), 16) * 1000).toISOString() : '')
 const mapProduct = (p = {}) => {
   const bids = Array.isArray(p.bids) ? p.bids : []
   const amounts = bids.map((b) => Number(b?.bid ?? b?.amount)).filter((n) => !isNaN(n))
@@ -35,7 +37,7 @@ const mapProduct = (p = {}) => {
     price: p.price ?? p.base_price ?? p.min_bid ?? null,
     topBid: p.highest_bid ?? p.current_bid ?? p.top_bid ?? (amounts.length ? Math.max(...amounts) : null),
     bidCount: bids.length,
-    at: p.created_at || p.created || '',
+    at: p.created_at || p.created || idDate(p._id || p.id), // products carry no date field, so the date inside the Mongo id is used
   }
 }
 const mapBid = (b = {}) => ({

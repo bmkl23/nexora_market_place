@@ -7,48 +7,109 @@ import Model3D from '../offers/Model3D'
 
 const FULL = { 'mighty-ring': '/play/mighty-ring/battle', wheel: '/play/wheel/full', runner: '/play/runner/full', treasure: '/play/treasure/full', underwater: '/play/underwater/full' }
 
-// /play  -> two cards: Available Game Offers (product prizes set by shop owners) and Play Games (the normal games).
-import GameArt from '../market/GameArt'
+// /play  -> the Game Hub landing page (hero, how it works, two ways to play, marketplace link, game row)
+import './hub.css'
+
+function Squiggle() {
+  return <svg className="hb-squig" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9 C 40 1, 70 15, 110 7 S 190 2, 230 9 S 280 6, 298 5" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" /></svg>
+}
+function Spark({ className = '' }) {
+  return <svg className={`hb-spark ${className}`} viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1c.7 6.3 4.7 10.3 11 11-6.3.7-10.3 4.7-11 11-.7-6.3-4.7-10.3-11-11C7.3 11.3 11.3 7.3 12 1Z" fill="currentColor" /></svg>
+}
+const I = {
+  pad: <><rect x="3" y="7" width="18" height="11" rx="5" /><path d="M8 10.5v4M6 12.5h4" /><circle cx="15.5" cy="11.5" r=".8" fill="currentColor" /><circle cx="17.5" cy="13.5" r=".8" fill="currentColor" /></>,
+  cup: <><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z" /><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7" /></>,
+  bag: <><path d="M5 8h14l-1 12H6L5 8Z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></>,
+  ticket: <><path d="M4 8a2 2 0 0 0 0 4v0a2 2 0 0 1 0 4v1h16v-1a2 2 0 0 1 0-4v0a2 2 0 0 0 0-4V7H4v1Z" /><path d="M10 9v6" strokeDasharray="1.5 2" /></>,
+  bolt: <path d="M13 3 5 13h6l-1 8 8-10h-6l1-8Z" />,
+  gift: <><rect x="4" y="9" width="16" height="11" rx="1.5" /><path d="M3 9h18v-2.5H3zM12 6.5V20M12 6.5C10 3 6.5 4 7.5 6.2c.4.3 2.5.3 4.5.3 2 0 4.1 0 4.5-.3C17.5 4 14 3 12 6.5Z" /></>,
+  spark: <path d="M12 3c.6 5.4 3.6 8.4 9 9-5.4.6-8.4 3.6-9 9-.6-5.4-3.6-8.4-9-9 5.4-.6 8.4-3.6 9-9Z" />,
+}
+function Ic({ n, size = 22 }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{I[n]}</svg>
+}
+const Out = () => <Icon name="arrow" size={15} />
+
 export function PlayHub() {
-  const [n, setN] = useState(() => readCoupons().length)
-  useEffect(() => { const f = () => setN(readCoupons().length); window.addEventListener('nexora:coupons', f); return () => window.removeEventListener('nexora:coupons', f) }, [])
   return (
-    <div className="container section page-top">
-      <div className="sec-head">
-        <div><h1 className="page-title">Play &amp; Save</h1><p className="sec-sub">Win a game, earn a coupon, use it in your cart.</p></div>
-        <span className="mk-chip"><i /> {n} {n === 1 ? 'coupon' : 'coupons'} won</span>
+    <div className="hb container page-top">
+      <nav className="hb-crumb" aria-label="Breadcrumb"><Link to="/">NexOra</Link><span>&rsaquo;</span><b>Game Hub</b></nav>
+
+      <section className="hb-hero">
+        <div className="hb-hero-text">
+          <span className="hb-eyebrow"><Spark /> Not your ordinary shopping trip</span>
+          <h1>A little play.<br />A <em>lot to gain.<Squiggle /></em></h1>
+          <p>Good times meet great finds. Play a game, win a coupon, and make your next checkout a little sweeter.</p>
+          <div className="hb-hero-cta">
+            <Link to="/play/games" className="hb-btn hb-btn-dark"><Ic n="pad" size={18} /> Let&rsquo;s play <Icon name="arrow" size={16} /></Link>
+          </div>
+          <small className="hb-free"><Ic n="bolt" size={14} /> Free to play. Real rewards. All good vibes.</small>
+        </div>
+        <div className="hb-hero-art" aria-hidden="true">
+          <img src="/hub/hero-controller.png" alt="" />
+          <div className="hb-float"><span><Ic n="ticket" size={22} /></span><div><small>Good play pays off</small><b>Your next win awaits!</b></div><Spark className="hb-float-spark" /></div>
+        </div>
+      </section>
+
+      <section className="hb-steps">
+        <div className="hb-steps-lead"><small>The fun part?</small><h2>It&rsquo;s as easy as 1, 2, 3.</h2></div>
+        {[['pad', 'Play a game', 'Find your kind of fun.', 'lav'], ['cup', 'Win a coupon', 'A little victory, a real reward.', 'peach'], ['bag', 'Shop for less', 'Put your winnings to work.', 'mint']].map(([ic, t, d, c], i) => (
+          <div key={t} className="hb-step"><span className={`hb-step-ic ${c}`}><Ic n={ic} /></span><div><b>{String(i + 1).padStart(2, '0')}. {t}</b><small>{d}</small></div></div>
+        ))}
+      </section>
+
+      <div className="hb-head">
+        <div><small>Let the good times begin</small><h2>Two ways to make your day.</h2></div>
       </div>
-      <div className="play-choose gp-grid">
-        <Link to="/play/games" className="gp-tile gp-main">
-          <GameArt kind="games" />
-          <div className="gp-shade" />
-          <span className="gp-tag">Featured</span>
-          <div className="gp-info"><h2>Play Games</h2><p>Mighty Ring, Wheel Picker, Forest Run, Find the Treasure and Underwater Battle. Just for fun, with a general coupon when you win.</p><span className="gp-cta">Play games <Icon name="arrow" size={16} /></span></div>
-        </Link>
-        <Link to="/play/offers" className="gp-tile gp-side">
-          <GameArt kind="offers" />
-          <div className="gp-shade" />
-          <span className="gp-tag">Shop offers</span>
-          <div className="gp-info"><h2>Available Game Offers</h2><p>Play the game a shop owner picked and win the discount.</p><span className="gp-cta">See offers <Icon name="arrow" size={16} /></span></div>
-        </Link>
+
+      <div className="hb-two">
+        <article className="hb-card mint">
+          <div className="hb-card-top"><span><i /> The play zone</span><em>01 /</em></div>
+          <div className="hb-card-art"><img src="/hub/play-controller.png" alt="" /><span className="hb-chip l"><Ic n="pad" size={15} /> A little friendly competition</span></div>
+          <h3>Big fun. Little victories.</h3>
+          <p>Spin, explore, race, repeat. From Mighty Ring to Underwater Battle, there&rsquo;s a game with your name on it.</p>
+          <div className="hb-card-foot"><Link to="/play/games" className="hb-btn hb-btn-dark">Explore games <Out /></Link><small>{GAMES.length} games. Endless good times.</small></div>
+        </article>
+        <article className="hb-card peach">
+          <div className="hb-card-top"><span className="v"><i /> The reward corner</span><em>02 /</em></div>
+          <div className="hb-card-art"><img src="/hub/reward-gift.png" alt="" /><span className="hb-chip r"><Ic n="gift" size={15} /> Something good is inside</span></div>
+          <h3>Play your way to a deal.</h3>
+          <p>Your favorite shops, with a playful twist. Take on a shop&rsquo;s challenge and unlock a little extra off.</p>
+          <div className="hb-card-foot"><Link to="/play/offers" className="hb-btn hb-btn-dark">Discover offers <Out /></Link><small>A win worth shopping for.</small></div>
+        </article>
+      </div>
+
+      <Link to="/shops" className="hb-market">
+        <span className="hb-market-ic"><Ic n="spark" size={26} /></span>
+        <div><b>A marketplace. With a playful side.</b><small>Many shops. Great finds. One happy place to explore.</small></div>
+        <em>Meet the marketplace <Icon name="arrow" size={16} /></em>
+        <Spark className="hb-market-spark" />
+      </Link>
+
+      <div className="hb-head slim"><div><small>Jump right in</small><h2>Pick a game.</h2></div><Link to="/play/games" className="hb-link">All games <Icon name="arrow" size={15} /></Link></div>
+      <div className="hb-row">
+        {GAMES.map((g) => (
+          <Link key={g.id} to={`/play/${g.id}`} className="hb-game">
+            <div className="hb-game-img"><img src={g.thumb} alt="" loading="lazy" /><span>Win {g.reward}</span></div>
+            <b>{g.name}</b><small>{g.genre}</small>
+          </Link>
+        ))}
       </div>
     </div>
   )
 }
 
-// /play/games -> the normal game list (what /play used to show)
+// /play/games -> the normal game list
 export function GamesHub() {
   return (
-    <div className="container section page-top">
-      <Link to="/play" className="mk-link back-link glass-pill">← Play &amp; Save</Link>
-      <div className="sec-head">
-        <div><h1 className="page-title">Play Games</h1><p className="sec-sub">Pick a game. A win gives you a general coupon.</p></div>
-      </div>
-      <div className="shops-grid">
+    <div className="hb container page-top">
+      <nav className="hb-crumb" aria-label="Breadcrumb"><Link to="/">NexOra</Link><span>&rsaquo;</span><Link to="/play">Game Hub</Link><span>&rsaquo;</span><b>Games</b></nav>
+      <div className="hb-head"><div><small>Free to play</small><h2>Pick a game. Win a coupon.</h2></div></div>
+      <div className="hb-grid">
         {GAMES.map((g) => (
-          <Link key={g.id} to={`/play/${g.id}`} className="shop-card">
-            <div className="shop-art"><img className="gm-shot" src={g.thumb} alt={`${g.name} screenshot`} loading="lazy" /><span className="shop-cat">{g.tag}</span></div>
-            <div className="shop-body"><h3>{g.name}</h3><p>{g.blurb}</p><span className="shop-go">Play now <Icon name="arrow" size={16} /></span></div>
+          <Link key={g.id} to={`/play/${g.id}`} className="hb-gcard" style={{ '--t': g.tint }}>
+            <div className="hb-gcard-img"><img src={g.thumb} alt={`${g.name} screenshot`} loading="lazy" /><span className="hb-tag">{g.tag}</span><span className="hb-win">Win {g.reward}</span></div>
+            <div className="hb-gcard-body"><h3>{g.name}</h3><p>{g.blurb}</p><span className="hb-play">Play now <Icon name="arrow" size={15} /></span></div>
           </Link>
         ))}
       </div>

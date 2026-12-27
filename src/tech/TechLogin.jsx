@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
-import { t, Field, PasswordField, Alert, AuthShell, TECH_SIDE } from './techUi'
+import { t, Ico, Field, PasswordField, Alert, AuthShell, TECH_SIDE } from './techUi'
 
 // Where each role lands after logging in. A /tech page the person came from wins.
 const landing = (role, from) => (from && String(from).startsWith('/tech') ? from : role === 'admin' ? '/tech/admin' : role === 'owner' ? '/tech/owner' : '/tech')
@@ -26,17 +26,21 @@ export default function TechLogin() {
   }
 
   return (
-    <AuthShell side={TECH_SIDE('Welcome back to the Tech Marketplace', 'Log in to browse software and technical solutions, manage your listings, or review members.')}>
-      <h1>Log in</h1>
-      <p className={t('sub')}>Tech users, tech owners and admins all log in here.</p>
-      <form className={t('form')} onSubmit={submit} style={{ gap: '1rem' }}>
-        <Field id="tl-c" label="Phone number" inputMode="tel" autoComplete="username" placeholder="07XXXXXXXX" value={contact} onChange={(e) => setContact(e.target.value)} required />
-        <PasswordField id="tl-p" label="Password" autoComplete="current-password" placeholder="Your password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+    <AuthShell variant="login" caption="Your next chapter" side={TECH_SIDE('Great to have you back.', 'Your next great find, your latest listing, your next opportunity. All in one place.')}>
+      <span className={t('tile')}><Ico name="lock" size={24} /></span>
+      <span className={t('kicker dark')}>Hello again</span>
+      <h1>Welcome back.</h1>
+      <p className={t('sub')}>Log in to your little world of possibilities.</p>
+      <form className={t('form')} onSubmit={submit} style={{ gap: '1.1rem' }}>
+        <Field id="tl-c" label="Phone number" inputMode="tel" autoComplete="username" placeholder="Enter your phone number" value={contact} onChange={(e) => setContact(e.target.value)} required />
+        <PasswordField id="tl-p" label="Password" autoComplete="current-password" placeholder="Enter your password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+        <p className={t('hint')}>Tech users, shop owners, and admins all log in here.</p>
         <Alert>{err}</Alert>
-        <button className={t('btn dark lg block')} disabled={busy}>{busy ? 'Logging in…' : 'Log in'}</button>
+        <button className={t('btn accent lg block spread')} disabled={busy}><span>{busy ? 'Logging in…' : 'Log in'}</span><Ico name="arrow" size={18} /></button>
       </form>
-      <div className={t('divider')}>New here?</div>
-      <p className={t('alt')}><Link to="/tech/register">Register as a tech user</Link> · <Link to="/register">Open a seller account</Link></p>
+      <div className={t('divider')}>New around here?</div>
+      <Link className={t('btn outline lg block')} to="/tech/register">Create your tech account <Ico name="arrow" size={16} /></Link>
+      <p className={t('alt')}><Link to="/register">Here to sell? Open a seller account <Ico name="arrowup" size={13} /></Link></p>
     </AuthShell>
   )
 }
