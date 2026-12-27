@@ -100,3 +100,8 @@
 .tm .tm-lp .lp-cta .tm-btn.tm-accent:hover { background: #e8eefb; border-color: #e8eefb; color: var(--lp-ink); }
 .tm .tm-lp .lp-ghost { color: #fff; }
 .tm .tm-lp .lp-cta .tm-btn.tm-accent { background: #fff; border-color: #fff; box-shadow: none; }
+
+/* dark call-to-action band: beat the global .tm heading/paragraph colours */
+.tm .tm-lp .lp-cta, .tm .tm-lp .lp-cta .tm-wrap { text-align: center; }
+.tm .tm-lp .lp-cta h2 { color: #fff !important; margin: 0; }
+.tm .tm-lp .lp-cta p { color: #c3d0e6 !important; margin: 1rem auto 2rem; max-width: 46ch; text-align: center; }
