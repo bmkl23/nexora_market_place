@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useLocation } from 'react-router-dom'
 import { designsApi, shopsApi, productsApi } from '../api/client'
 import { ThemeProvider, useStore, layoutVars } from '../theme/ThemeProvider'
 import { SELECTED_KEY } from './ThemePicker'
@@ -42,7 +42,7 @@ function ScrollTopButton() {
   return <button className="totop" aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}><Icon name="up" /></button>
 }
 
-function Storefront({ shop, products, note, preview }) {
+function Storefront({ shop, products, note, preview, embed }) {
   const { config, theme, bp } = useStore()
   const [query, setQuery] = useState('')
   const content = useMemo(() => {
@@ -69,12 +69,13 @@ function Storefront({ shop, products, note, preview }) {
   const hp = config.home_page || {}
   const sections = (hp.product_sections || []).filter((s) => s.enabled !== false)
   return (
-    <div className="page" style={layoutVars(hp.layout, theme, bp)}>
+    <div className="page" style={layoutVars(hp.layout, theme, bp)}
+      onClickCapture={embed ? (e) => { if (e.target.closest('a,button,form')) { e.preventDefault(); e.stopPropagation() } } : undefined}>
       <div className="ambient" aria-hidden="true"><i /><i /></div>
-      <div className="mkt-strip">
+      {!embed && <div className="mkt-strip">
         <Link to="/"><Icon name="left" size={14} /> NexOra marketplace</Link>
         <span>{preview ? 'Theme preview' : shop?.category}</span>
-      </div>
+      </div>}
       <Header logo={content.logo} categories={content.categories} onSearch={setQuery} />
       {q && !shown.length && <div className="sample-note" role="status">No products match “{query}”.</div>}
       {note && <div className="sample-note" role="note">{note}</div>}
@@ -99,6 +100,10 @@ function Storefront({ shop, products, note, preview }) {
 // /shop/:category/:shopId  -> real shop.   /preview -> selected theme with sample data.
 export default function StorefrontPage({ preview = false }) {
   const { category, shopId } = useParams()
+  // /preview?design=ID&embed=1 renders one theme on its own, which the Create-shop popup shows inside a frame.
+  const sp = new URLSearchParams(useLocation().search)
+  const designParam = Number(sp.get('design')) || null
+  const embed = preview && sp.get('embed') === '1'
   const [state, setState] = useState({ status: 'loading' })
   const [tick, setTick] = useState(0)
   useEffect(() => { const f = () => setTick((t) => t + 1); window.addEventListener('nexora:products', f); return () => window.removeEventListener('nexora:products', f) }, [])
@@ -110,7 +115,7 @@ export default function StorefrontPage({ preview = false }) {
       try {
         let shop = null, design
         if (preview) {
-          const id = Number(localStorage.getItem(SELECTED_KEY)) || null
+          const id = designParam || Number(localStorage.getItem(SELECTED_KEY)) || null
           const r = id ? await designsApi.get(id) : await designsApi.list()
           design = Array.isArray(r) ? (r.find((d) => d.id === id) || r[0]) : r
         } else {
@@ -135,7 +140,7 @@ export default function StorefrontPage({ preview = false }) {
       } catch (e) { if (live) setState({ status: 'error', message: e.message }) }
     })()
     return () => { live = false }
-  }, [category, shopId, preview, tick])
+  }, [category, shopId, preview, tick, designParam])
 
   if (state.status === 'loading') return <p className="picker-note center" role="status">Loading shop…</p>
   if (state.status === 'error') return (
@@ -147,7 +152,7 @@ export default function StorefrontPage({ preview = false }) {
   return (
     <ThemeProvider config={state.config}>
       <OwnerViewProvider shop={state.shop}>
-        <Storefront shop={state.shop} products={state.products} note={state.note} preview={preview} />
+        <Storefront shop={state.shop} products={state.products} note={state.note} preview={preview} embed={embed} />
       </OwnerViewProvider>
     </ThemeProvider>
   )

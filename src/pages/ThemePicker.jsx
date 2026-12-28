@@ -12,7 +12,7 @@ export const SELECTED_KEY = 'nexora.selectedDesign'
 const unwrap = (list) => (Array.isArray(list) ? list : list?.designs || list?.items || [])
 
 // Mini storefront built from layers at different depths (translateZ), so it reads as 3D when the card tilts.
-function Preview({ config }) {
+export function Preview({ config }) {
   const t = merge(DEFAULT_THEME, config?.theme)
   const hero = config?.home_page?.hero
   const r = radius(t.global_border_radius)
